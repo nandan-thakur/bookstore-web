@@ -1,0 +1,23 @@
+# Bookstore Web Development Guidelines
+
+## Project
+
+- This repository contains the React, TypeScript and Vite frontend.
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend design and [README.md](README.md) for setup and commands.
+
+## Frontend
+
+- Organize application code by feature and shared UI by component responsibility.
+- Use Tailwind CSS and shadcn/ui for the interface.
+- Use React Context API for shared authentication and cart state. Use local React state for component interactions.
+- Keep API calls and TypeScript payload definitions close to the feature that owns them.
+- Use the session cookie when calling the API. Obtain the CSRF token before mutations and refresh it after login or logout.
+- Keep backend-calculated cart contents and totals authoritative.
+- Use clear loading, empty and error states and accessible forms and controls.
+
+## Workflow
+
+- Follow red, green and refactor for behavior changes, using Vitest and React Testing Library when the test setup is available.
+- Keep changes focused and run relevant tests, lint and builds before committing.
+- Keep README.md, ARCHITECTURE.md and AGENTS.md accurate as capabilities and conventions evolve.
+- Make small descriptive commits in this repository.
