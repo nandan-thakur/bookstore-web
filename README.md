@@ -1,6 +1,6 @@
 # Online Bookstore Web
 
-A React and TypeScript application for browsing books, managing a shopping cart and checking out. The application uses Tailwind CSS, shadcn/ui, React Router, Vitest and React Testing Library, and currently provides the responsive book catalog connected to the Bookstore API.
+A React and TypeScript application for browsing books, managing a shopping cart and checking out. The application uses Tailwind CSS, shadcn/ui, React Router, Vitest and React Testing Library, and currently provides the responsive book catalog along with account registration, sign-in, session restoration and client-side sign-out.
 
 The separate `bookstore-api` repository provides the Spring Boot REST API with JWT bearer authentication, the book catalog, shopping cart and checkout operations. See [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend design and [AGENTS.md](AGENTS.md) for development guidelines.
 

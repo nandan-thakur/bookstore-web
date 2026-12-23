@@ -17,8 +17,17 @@ import { getBooks } from './catalog.api'
 import type { Book } from './catalog.types'
 import { BookCard } from './BookCard'
 
+export interface CatalogNotice {
+  title: string
+  description: string
+  actionLabel?: string
+  onAction?: () => void
+}
+
 interface CatalogPageProps {
   onAddToCart?: (book: Book) => void
+  notice?: CatalogNotice | null
+  onDismissNotice?: () => void
 }
 
 type CatalogStatus = 'loading' | 'success' | 'error'
@@ -48,12 +57,19 @@ function CatalogSkeleton() {
   )
 }
 
-export function CatalogPage({ onAddToCart }: CatalogPageProps) {
+export function CatalogPage({
+  onAddToCart,
+  notice: controlledNotice,
+  onDismissNotice,
+}: CatalogPageProps) {
   const [books, setBooks] = useState<Book[]>([])
   const [status, setStatus] = useState<CatalogStatus>('loading')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [localNotice, setLocalNotice] = useState<CatalogNotice | null>(null)
   const [reloadCount, setReloadCount] = useState(0)
+
+  const activeNotice = controlledNotice !== undefined ? controlledNotice : localNotice
+  const dismissNotice = onDismissNotice ?? (() => setLocalNotice(null))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -96,7 +112,10 @@ export function CatalogPage({ onAddToCart }: CatalogPageProps) {
         onAddToCart(book)
         return
       }
-      setNotice(`Sign in to add "${book.title}" to your cart.`)
+      setLocalNotice({
+        title: 'Sign in required',
+        description: `Sign in to add "${book.title}" to your cart.`,
+      })
     },
     [onAddToCart],
   )
@@ -125,18 +144,25 @@ export function CatalogPage({ onAddToCart }: CatalogPageProps) {
 
       <Separator />
 
-      {notice && (
+      {activeNotice && (
         <Alert role="status">
           <InfoIcon />
-          <AlertTitle>Sign in required</AlertTitle>
-          <AlertDescription>{notice}</AlertDescription>
+          <AlertTitle>{activeNotice.title}</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-3">
+            <span>{activeNotice.description}</span>
+            {activeNotice.actionLabel && activeNotice.onAction && (
+              <Button type="button" size="sm" onClick={activeNotice.onAction}>
+                {activeNotice.actionLabel}
+              </Button>
+            )}
+          </AlertDescription>
           <AlertAction>
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
               aria-label="Dismiss notice"
-              onClick={() => setNotice(null)}
+              onClick={dismissNotice}
             >
               <XIcon />
             </Button>

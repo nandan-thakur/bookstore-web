@@ -21,7 +21,7 @@
 ## Workflow
 
 - Follow red, green and refactor for behavior changes, using Vitest and React Testing Library (`npm test`).
-- Keep generated shadcn/ui primitives under `src/components/ui` intact when practical and follow Base UI composition (`render` and `nativeButton={false}` for non-button links).
+- Keep generated shadcn/ui primitives under `src/components/ui` intact when practical. Style React Router `<Link>` navigation items with `buttonVariants` instead of rendering them through Base UI `Button` so native link semantics are preserved.
 - Keep changes focused and run relevant tests, lint and builds before committing.
 - Keep README.md, ARCHITECTURE.md and AGENTS.md accurate as capabilities and conventions evolve.
 - Make small descriptive commits in this repository.

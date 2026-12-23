@@ -24,6 +24,12 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   token?: string | null
 }
 
+let unauthorizedHandler: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler
+}
+
 function isProblemDetail(value: unknown): value is ProblemDetail {
   return typeof value === 'object' && value !== null
 }
@@ -75,6 +81,9 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token && unauthorizedHandler) {
+      unauthorizedHandler()
+    }
     const payload = await parseJsonSafely(response)
     const problem = isProblemDetail(payload) ? payload : undefined
     const message =
