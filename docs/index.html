@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Bookstore — Documentation</title>
+    <style>
+      :root {
+        --bg: #fcfbf8;
+        --surface: #ffffff;
+        --muted-bg: #f3f2ed;
+        --border: #e4e2da;
+        --text: #1f1e1a;
+        --text-muted: #5f5b53;
+        --accent: #1d3a2f;
+        --accent-soft: #eaf0ed;
+        --code-bg: #f4f3ee;
+        --radius: 10px;
+        --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: var(--sans);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(29, 58, 47, 0.35);
+      }
+
+      a:hover {
+        text-decoration-color: var(--accent);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.875em;
+        background: var(--code-bg);
+        padding: 0.14em 0.38em;
+        border-radius: 5px;
+      }
+
+      pre {
+        margin: 1rem 0;
+        padding: 0.9rem 1.05rem;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow-x: auto;
+        font-size: 0.84rem;
+        line-height: 1.55;
+      }
+
+      pre code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+      }
+
+      .site-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .header-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0.85rem 1.25rem 0;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.7rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .brand-sub {
+        color: var(--text-muted);
+        font-weight: 400;
+        font-size: 0.88rem;
+      }
+
+      .repo-links {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.84rem;
+      }
+
+      .repo-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .repo-links a:hover {
+        color: var(--text);
+      }
+
+      .tablist {
+        display: flex;
+        gap: 0.2rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .tablist::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        padding: 0.55rem 0.85rem 0.68rem;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 80ms ease;
+      }
+
+      .tab:hover {
+        color: var(--text);
+      }
+
+      .tab[aria-selected="true"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      .tab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 6px;
+      }
+
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3.5rem;
+      }
+
+      [role="tabpanel"][hidden] {
+        display: none;
+      }
+
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      h1 code {
+        font-size: 0.82em;
+        font-weight: 500;
+      }
+
+      .panel-lead {
+        margin: 0.35rem 0 0;
+        color: var(--text-muted);
+        font-size: 0.96rem;
+        max-width: 68ch;
+      }
+
+      .source-link {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        background: var(--muted-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.28rem 0.55rem;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .source-link:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      h2 {
+        margin: 2rem 0 0.75rem;
+        font-size: 1.18rem;
+        letter-spacing: -0.01em;
+      }
+
+      h3 {
+        margin: 1.35rem 0 0.45rem;
+        font-size: 0.98rem;
+      }
+
+      p {
+        margin: 0.65rem 0;
+        max-width: 78ch;
+      }
+
+      ul,
+      ol {
+        margin: 0.55rem 0 0.85rem;
+        padding-left: 1.35rem;
+        max-width: 78ch;
+      }
+
+      li {
+        margin: 0.32rem 0;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.15rem;
+      }
+
+      .card h3 {
+        margin-top: 0;
+        margin-bottom: 0.35rem;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .callout {
+        background: var(--accent-soft);
+        border: 1px solid rgba(29, 58, 47, 0.2);
+        border-radius: var(--radius);
+        padding: 0.85rem 1.05rem;
+        margin: 1.1rem 0;
+        font-size: 0.92rem;
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 0.9rem 0 1.25rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.88rem;
+        min-width: 560px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.72rem 0.95rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--muted-bg);
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td code {
+        white-space: nowrap;
+      }
+
+      .method {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.14rem 0.42rem;
+        border-radius: 4px;
+        background: var(--muted-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .method-get {
+        color: #1d3a2f;
+        background: #eaf0ed;
+        border-color: #c5d4cd;
+      }
+
+      .method-post {
+        color: #203c5f;
+        background: #edf2f8;
+        border-color: #c9d6e6;
+      }
+
+      .method-put {
+        color: #6b4511;
+        background: #f8f1e5;
+        border-color: #e4d4b7;
+      }
+
+      .method-delete {
+        color: #7a2626;
+        background: #f9ecec;
+        border-color: #e5c6c6;
+      }
+
+      .diagram {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin: 1rem 0 1.25rem;
+        overflow-x: auto;
+      }
+
+      .diagram svg {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .flow-block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.15rem 1.25rem;
+        margin: 1rem 0 1.25rem;
+      }
+
+      .flow-block h2 {
+        margin-top: 0;
+      }
+
+      .flow-steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+        margin: 0.75rem 0 0;
+      }
+
+      .flow-steps li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 2.1rem;
+        margin: 0.65rem 0;
+        font-size: 0.93rem;
+        line-height: 1.6;
+      }
+
+      .flow-steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0.14rem;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .shots-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+
+      .shot-card {
+        margin: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .shot-card.wide {
+        grid-column: 1 / -1;
+      }
+
+      .shot-btn {
+        appearance: none;
+        border: 0;
+        padding: 0;
+        background: var(--muted-bg);
+        cursor: zoom-in;
+        display: block;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .shot-btn img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .shot-card figcaption {
+        padding: 0.75rem 0.95rem;
+        font-size: 0.87rem;
+      }
+
+      .shot-card figcaption strong {
+        display: block;
+        color: var(--text);
+        margin-bottom: 0.18rem;
+      }
+
+      .shot-card figcaption span {
+        color: var(--text-muted);
+      }
+
+      .meta-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 0.9rem 0 1.2rem;
+      }
+
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.7rem 1rem;
+        min-width: 135px;
+      }
+
+      .stat-val {
+        font-size: 1.25rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 0.18rem;
+      }
+
+      dialog#lightbox {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        max-width: min(94vw, 1280px);
+        max-height: 92vh;
+        overflow: visible;
+      }
+
+      dialog#lightbox::backdrop {
+        background: rgba(20, 19, 16, 0.78);
+      }
+
+      .lightbox-frame {
+        background: var(--surface);
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .lightbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.86rem;
+      }
+
+      .lightbox-close {
+        appearance: none;
+        background: var(--muted-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.25rem 0.6rem;
+        font: inherit;
+        font-size: 0.8rem;
+        cursor: pointer;
+        color: var(--text);
+      }
+
+      .lightbox-img-wrap {
+        max-height: calc(92vh - 48px);
+        overflow: auto;
+        padding: 0.75rem;
+        background: var(--muted-bg);
+      }
+
+      .lightbox-img-wrap img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 0.82rem;
+      }
+
+      .footer-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0.9rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 720px) {
+        .grid-2,
+        .shots-grid {
+          grid-template-columns: 1fr;
+        }
+        .brand-sub {
+          display: none;
+        }
+        .panel-header h1 {
+          font-size: 1.45rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-row">
+          <a class="brand" href="#overview">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 7v14" />
+                <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+              </svg>
+            </span>
+            <span>Bookstore <span class="brand-sub">/ Documentation</span></span>
+          </a>
+
+          <nav class="repo-links" aria-label="Repositories">
+            <a href="https://github.com/nandan-thakur/bookstore-web">bookstore-web</a>
+            <a href="https://github.com/nandan-thakur/bookstore-api">bookstore-api</a>
+          </nav>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="Documentation sections">
+          <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Overview</button>
+          <button class="tab" role="tab" id="tab-architecture" aria-controls="panel-architecture" aria-selected="false" tabindex="-1" data-tab="architecture">Architecture</button>
+          <button class="tab" role="tab" id="tab-frontend" aria-controls="panel-frontend" aria-selected="false" tabindex="-1" data-tab="frontend">Frontend</button>
+          <button class="tab" role="tab" id="tab-backend" aria-controls="panel-backend" aria-selected="false" tabindex="-1" data-tab="backend">Backend</button>
+          <button class="tab" role="tab" id="tab-flows" aria-controls="panel-flows" aria-selected="false" tabindex="-1" data-tab="flows">Flows</button>
+          <button class="tab" role="tab" id="tab-screenshots" aria-controls="panel-screenshots" aria-selected="false" tabindex="-1" data-tab="screenshots">Screenshots</button>
+          <button class="tab" role="tab" id="tab-testing" aria-controls="panel-testing" aria-selected="false" tabindex="-1" data-tab="testing">Testing</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="panel-header">
+          <div>
+            <h1>Online Bookstore</h1>
+            <p class="panel-lead">Two-repository web app with a React + TypeScript storefront and a Spring Boot REST API using JWT bearer authentication and in-memory H2.</p>
+          </div>
+          <a class="source-link" href="overview.md">overview.md</a>
+        </div>
+
+        <div class="meta-stats">
+          <div class="stat">
+            <div class="stat-val">20</div>
+            <div class="stat-label">Seeded books (9/page)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">10</div>
+            <div class="stat-label">REST endpoints</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">6</div>
+            <div class="stat-label">Client routes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">48</div>
+            <div class="stat-label">Frontend tests</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">1h</div>
+            <div class="stat-label">JWT lifetime</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>bookstore-web</h3>
+            <p>React 19, TypeScript 6, Vite 8, React Router 7, Tailwind CSS 4, Base UI / shadcn/ui (<code>base-nova</code>), Lucide icons, and Geist Variable font.</p>
+          </div>
+          <div class="card">
+            <h3>bookstore-api</h3>
+            <p>Java 17, Spring Boot 4.2.1, Spring Web MVC, Spring Data JPA, Spring Security OAuth2 Resource Server (HS256 JWT), Bean Validation, and H2.</p>
+          </div>
+        </div>
+
+        <h2>Capabilities</h2>
+        <ul>
+          <li>Paginated public book catalog (9 per page) with URL-synced pagination (<code>/?page=2</code>).</li>
+          <li>Account registration, sign-in with HS256 JWT, same-tab session restoration, and client-side sign-out.</li>
+          <li>Per-user shopping cart with inline <code>- qty +</code> steppers on catalog cards and dedicated <code>/cart</code> controls (max 10 per book).</li>
+          <li>Server-calculated checkout review at <code>/checkout</code> and saved order confirmation at <code>/orders/:orderId</code>.</li>
+          <li>INR currency formatting (<code>en-IN</code>, <code>₹</code>) through <code>Intl.NumberFormat</code>.</li>
+        </ul>
+
+        <h2>Run locally</h2>
+        <h3>1. Start <code>bookstore-api</code> (port 8080)</h3>
+        <pre><code>.\mvnw.cmd spring-boot:run</code></pre>
+        <p>On macOS or Linux, use <code>./mvnw spring-boot:run</code>. Requires Java 17.</p>
+
+        <h3>2. Start <code>bookstore-web</code> (port 5173)</h3>
+        <pre><code>npm ci
+npm run dev</code></pre>
+        <p>Requires Node.js 20.19+ or 22.12+. Vite proxies <code>/api</code> requests to <code>http://localhost:8080</code>.</p>
+
+        <div class="callout">
+          <strong>In-memory database &amp; ephemeral key:</strong> Every restart of <code>bookstore-api</code> clears registered accounts, carts, and orders, generates a new 256-bit HS256 signing key (invalidating old tokens), and reloads only the 20 books from <code>data.sql</code>.
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Architecture</h1>
+            <p class="panel-lead">Request path, ownership boundaries, design choices, and current constraints across both repositories.</p>
+          </div>
+          <a class="source-link" href="architecture.md">architecture.md</a>
+        </div>
+
+        <div class="diagram" aria-label="System architecture diagram">
+          <svg width="920" height="170" viewBox="0 0 920 170" xmlns="http://www.w3.org/2000/svg" role="img">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f5b53" />
+              </marker>
+            </defs>
+            <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">
+              <rect x="12" y="42" width="150" height="72" rx="8" fill="#ffffff" stroke="#1d3a2f" stroke-width="1.5" />
+              <text x="87" y="72" font-weight="600" fill="#1f1e1a">React SPA</text>
+              <text x="87" y="92" font-size="11" fill="#5f5b53">bookstore-web</text>
+
+              <line x1="162" y1="78" x2="210" y2="78" stroke="#5f5b53" stroke-width="1.5" marker-end="url(#arrow)" />
+              <text x="186" y="68" font-size="10" fill="#5f5b53">/api/*</text>
+
+              <rect x="214" y="42" width="128" height="72" rx="8" fill="#f3f2ed" stroke="#d3d0c7" stroke-width="1.2" />
+              <text x="278" y="72" font-weight="600" fill="#1f1e1a">Vite Proxy</text>
+              <text x="278" y="92" font-size="11" fill="#5f5b53">→ :8080</text>
+
+              <line x1="342" y1="78" x2="388" y2="78" stroke="#5f5b53" stroke-width="1.5" marker-end="url(#arrow)" />
+              <text x="365" y="68" font-size="10" fill="#5f5b53">JWT</text>
+
+              <rect x="392" y="22" width="516" height="114" rx="10" fill="#eaf0ed" fill-opacity="0.45" stroke="#c5d4cd" stroke-width="1.2" />
+              <text x="650" y="40" font-size="11" font-weight="600" fill="#1d3a2f">bookstore-api (Spring Boot 4.2.1 / Java 17)</text>
+
+              <rect x="410" y="54" width="108" height="62" rx="7" fill="#ffffff" stroke="#c5d4cd" />
+              <text x="464" y="81" font-weight="600" fill="#1f1e1a">Security &amp;</text>
+              <text x="464" y="98" font-size="11" fill="#5f5b53">Controllers</text>
+
+              <line x1="518" y1="85" x2="544" y2="85" stroke="#5f5b53" stroke-width="1.5" marker-end="url(#arrow)" />
+
+              <rect x="548" y="54" width="104" height="62" rx="7" fill="#ffffff" stroke="#c5d4cd" />
+              <text x="600" y="81" font-weight="600" fill="#1f1e1a">Services</text>
+              <text x="600" y="98" font-size="11" fill="#5f5b53">@Transactional</text>
+
+              <line x1="652" y1="85" x2="678" y2="85" stroke="#5f5b53" stroke-width="1.5" marker-end="url(#arrow)" />
+
+              <rect x="682" y="54" width="96" height="62" rx="7" fill="#ffffff" stroke="#c5d4cd" />
+              <text x="730" y="81" font-weight="600" fill="#1f1e1a">JPA</text>
+              <text x="730" y="98" font-size="11" fill="#5f5b53">Repositories</text>
+
+              <line x1="778" y1="85" x2="804" y2="85" stroke="#5f5b53" stroke-width="1.5" marker-end="url(#arrow)" />
+
+              <rect x="808" y="54" width="84" height="62" rx="7" fill="#ffffff" stroke="#1d3a2f" stroke-width="1.3" />
+              <text x="850" y="81" font-weight="600" fill="#1f1e1a">H2 DB</text>
+              <text x="850" y="98" font-size="11" fill="#5f5b53">In-memory</text>
+            </g>
+          </svg>
+        </div>
+
+        <h2>Responsibility split</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Concern</th>
+                <th>Owner</th>
+                <th>Implementation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Routing &amp; UI states</td>
+                <td><code>bookstore-web</code></td>
+                <td>Loading skeletons, empty &amp; out-of-range states, inline errors, retries</td>
+              </tr>
+              <tr>
+                <td>Session storage</td>
+                <td><code>bookstore-web</code></td>
+                <td><code>sessionStorage</code> key <code>bookstore.accessToken</code> (same-tab reloads)</td>
+              </tr>
+              <tr>
+                <td>JWT issue &amp; verification</td>
+                <td><code>bookstore-api</code></td>
+                <td>HS256, issuer <code>bookstore-api</code>, 1-hour expiry, startup-generated 256-bit key</td>
+              </tr>
+              <tr>
+                <td>Password hashing</td>
+                <td><code>bookstore-api</code></td>
+                <td><code>Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()</code></td>
+              </tr>
+              <tr>
+                <td>Monetary totals</td>
+                <td><code>bookstore-api</code></td>
+                <td><code>BigDecimal</code> from catalog prices; client never sends prices or user IDs</td>
+              </tr>
+              <tr>
+                <td>Concurrency safety</td>
+                <td><code>bookstore-api</code></td>
+                <td>Pessimistic lock on owner row (<code>findByEmailForUpdate</code>)</td>
+              </tr>
+              <tr>
+                <td>Order history integrity</td>
+                <td><code>bookstore-api</code></td>
+                <td><code>order_items</code> snapshots title, author, unit price, and book ID at checkout</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Key design decisions</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Stateless bearer auth</h3>
+            <p><code>SessionCreationPolicy.STATELESS</code> with HTTP sessions, CSRF, request cache, and logout filters disabled. Every protected request sends <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Token-scoped cart cache</h3>
+            <p><code>CartProvider</code> pairs cached cart data and errors with the active token (<code>{ token, data }</code>), preventing stale data from leaking across logout or account switches.</p>
+          </div>
+          <div class="card">
+            <h3>Authoritative cart &amp; order writes</h3>
+            <p><code>POST</code>/<code>PUT</code> cart calls replace client state from the response. <code>DELETE</code> (<code>204</code>) triggers a fresh <code>GET /api/cart</code>. Checkout creates order snapshots and clears the cart atomically.</p>
+          </div>
+          <div class="card">
+            <h3>Centralized 401 expiry</h3>
+            <p><code>apiRequest</code> notifies the handler registered by <code>AuthProvider</code> whenever an authenticated request returns <code>401</code>, clearing the token and user state immediately.</p>
+          </div>
+        </div>
+
+        <h2>Known constraints</h2>
+        <ul>
+          <li>H2 uses <code>create-drop</code> in memory; data and signing keys reset on API restart.</li>
+          <li>Maximum 10 copies per book in both UI (<code>MAX_ITEM_QUANTITY</code>) and backend (<code>CartService.MAX_ITEM_QUANTITY</code>).</li>
+          <li>No payment step, shipping address form, or order history listing endpoint (orders are fetched by ID, owner-only).</li>
+          <li>Relative <code>/api/*</code> calls rely on Vite's proxy during development and preview; production hosting needs a reverse proxy or explicit API origin with CORS.</li>
+          <li><code>data.sql</code> stores numeric prices (<code>24.99</code>–<code>49.99</code>); the frontend formats them as INR (<code>en-IN</code>, <code>₹</code>).</li>
+        </ul>
+      </section>
+
+      <!-- FRONTEND -->
+      <section id="panel-frontend" role="tabpanel" aria-labelledby="tab-frontend" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Frontend (<code>bookstore-web</code>)</h1>
+            <p class="panel-lead">Feature-grouped React 19 + TypeScript application using Vite, Tailwind CSS v4, and shadcn/ui (Base UI <code>base-nova</code>).</p>
+          </div>
+          <a class="source-link" href="frontend.md">frontend.md</a>
+        </div>
+
+        <h2>Directory structure</h2>
+        <pre><code>src/
+├── components/
+│   ├── layout/      # AppLayout.tsx, Header.tsx
+│   └── ui/          # alert, badge, button, card, empty, field, input, label, separator, skeleton
+├── features/
+│   ├── auth/        # auth.api, auth.types, auth.validation, AuthContext/Provider, LoginPage, RegisterPage, useAuth
+│   ├── cart/        # cart.api, cart.types (MAX_ITEM_QUANTITY=10), CartContext/Provider, CartItemRow, CartPage, useCart
+│   ├── catalog/     # catalog.api (DEFAULT_PAGE_SIZE=9), catalog.types, BookCard, CatalogPage
+│   └── checkout/    # order.api, order.types, CheckoutPage, OrderConfirmation
+├── lib/             # api.ts, currency.ts (en-IN / INR), utils.ts (cn)
+├── test/            # setup.ts
+├── App.tsx          # BrowserRouter, AuthProvider, CartProvider, Routes
+├── index.css        # Tailwind v4 OKLCH theme tokens &amp; Geist Variable font
+└── main.tsx         # Entry point</code></pre>
+
+        <h2>Routes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Path</th>
+                <th>Component</th>
+                <th>Access</th>
+                <th>Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/</code></td>
+                <td><code>CatalogRoute</code></td>
+                <td>Public</td>
+                <td>Reads <code>?page=N</code> (1-indexed in URL, 0-indexed for API). Anonymous add prompts sign-in with return state.</td>
+              </tr>
+              <tr>
+                <td><code>/login</code></td>
+                <td><code>LoginPage</code></td>
+                <td>Public</td>
+                <td>Prefills <code>registeredEmail</code> after registration; navigates back to <code>state.from</code> or <code>/</code>.</td>
+              </tr>
+              <tr>
+                <td><code>/register</code></td>
+                <td><code>RegisterPage</code></td>
+                <td>Public</td>
+                <td>Validates email (≤254 chars), password (8–128 chars), and confirmation match; redirects to <code>/login</code>.</td>
+              </tr>
+              <tr>
+                <td><code>/cart</code></td>
+                <td><code>CartPage</code></td>
+                <td>Signed-in</td>
+                <td>Anonymous users see sign-in prompt. Renders skeleton, empty, error retry, item rows, and summary.</td>
+              </tr>
+              <tr>
+                <td><code>/checkout</code></td>
+                <td><code>CheckoutPage</code></td>
+                <td>Signed-in</td>
+                <td>Order review from shared cart. Submits <code>POST /api/orders</code>; clears cart on success; refreshes cart on <code>400</code>.</td>
+              </tr>
+              <tr>
+                <td><code>/orders/:orderId</code></td>
+                <td><code>OrderConfirmation</code></td>
+                <td>Signed-in</td>
+                <td>Validates positive integer ID; displays route-state order immediately and verifies via <code>GET /api/orders/:id</code>.</td>
+              </tr>
+              <tr>
+                <td><code>*</code></td>
+                <td><code>Navigate</code></td>
+                <td>Public</td>
+                <td>Redirects unknown routes to <code>/</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Shared API client (<code>src/lib/api.ts</code>)</h2>
+        <ul>
+          <li>Sets <code>Accept: application/json</code> and serializes JSON bodies with <code>Content-Type: application/json</code>.</li>
+          <li>Attaches <code>Authorization: Bearer &lt;token&gt;</code> when a token is provided.</li>
+          <li>Invokes <code>unauthorizedHandler</code> on HTTP <code>401</code> when a bearer token was sent.</li>
+          <li>Maps Spring Boot <code>ProblemDetail</code> payloads (<code>title</code>, <code>detail</code>, <code>status</code>, <code>errors</code>) to <code>ApiError</code>.</li>
+          <li>Returns <code>undefined</code> for <code>204 No Content</code>, re-throws <code>AbortError</code> cleanly, and wraps network errors as status <code>0</code>.</li>
+        </ul>
+
+        <h2>State &amp; UI conventions</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>AuthProvider &amp; CartProvider</h3>
+            <p>Shared state uses React Context. Local state keeps form inputs, notices, and per-book <code>busyBookIds</code> sets close to the component.</p>
+          </div>
+          <div class="card">
+            <h3>Accessibility &amp; semantics</h3>
+            <p>Header links style React Router <code>&lt;Link&gt;</code> with <code>buttonVariants()</code>. Prices use <code>tabular-nums</code>. Steppers use <code>role="group"</code> and <code>aria-live="polite"</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKEND -->
+      <section id="panel-backend" role="tabpanel" aria-labelledby="tab-backend" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Backend (<code>bookstore-api</code>)</h1>
+            <p class="panel-lead">Spring Boot 4.2.1 REST API (Java 17) under base package <code>com.nandanthakur.bookstore</code>.</p>
+          </div>
+          <a class="source-link" href="backend.md">backend.md</a>
+        </div>
+
+        <h2>REST API endpoints</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Access</th>
+                <th>Input</th>
+                <th>Success</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
+                <td><code>/api/books</code></td>
+                <td>Public</td>
+                <td><code>page</code> (default <code>0</code>), <code>size</code> (default <code>9</code>, 1–100)</td>
+                <td><code>200</code> <code>BookPageResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-post">POST</span></td>
+                <td><code>/api/auth/register</code></td>
+                <td>Public</td>
+                <td><code>{ email, password }</code> (8–128 chars)</td>
+                <td><code>201</code> <code>UserResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-post">POST</span></td>
+                <td><code>/api/auth/login</code></td>
+                <td>Public</td>
+                <td><code>{ email, password }</code></td>
+                <td><code>200</code> <code>LoginResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
+                <td><code>/api/users/me</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>200</code> <code>UserResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
+                <td><code>/api/cart</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>200</code> <code>CartResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-post">POST</span></td>
+                <td><code>/api/cart/items</code></td>
+                <td>Bearer</td>
+                <td><code>{ bookId, quantity }</code> (max total 10)</td>
+                <td><code>200</code> updated <code>CartResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-put">PUT</span></td>
+                <td><code>/api/cart/items/{bookId}</code></td>
+                <td>Bearer</td>
+                <td><code>{ quantity }</code> (1–10)</td>
+                <td><code>200</code> updated <code>CartResponse</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-delete">DELETE</span></td>
+                <td><code>/api/cart/items/{bookId}</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>204</code> empty body</td>
+              </tr>
+              <tr>
+                <td><span class="method method-post">POST</span></td>
+                <td><code>/api/orders</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>201</code> <code>OrderResponse</code> + <code>Location</code></td>
+              </tr>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
+                <td><code>/api/orders/{orderId}</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>200</code> <code>OrderResponse</code> (owner-only)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Packages</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Key classes</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>config</code></td>
+                <td><code>SecurityConfig</code></td>
+                <td>Stateless filter chain, PBKDF2 encoder, 256-bit HMAC key, JWT encoder/decoder</td>
+              </tr>
+              <tr>
+                <td><code>controller</code></td>
+                <td><code>BookController</code>, <code>AuthController</code>, <code>UserController</code>, <code>CartController</code>, <code>OrderController</code></td>
+                <td>Routing, request validation, HTTP status codes</td>
+              </tr>
+              <tr>
+                <td><code>service</code></td>
+                <td><code>BookService</code>, <code>AuthService</code>, <code>CartService</code>, <code>OrderService</code></td>
+                <td>Business rules, transactions, pessimistic locking, DTO mapping</td>
+              </tr>
+              <tr>
+                <td><code>repository</code></td>
+                <td><code>BookRepository</code>, <code>UserAccountRepository</code>, <code>CartRepository</code>, <code>OrderRepository</code></td>
+                <td>Spring Data JPA queries &amp; <code>findByEmailForUpdate</code> lock</td>
+              </tr>
+              <tr>
+                <td><code>entity</code></td>
+                <td><code>Book</code>, <code>UserAccount</code>, <code>Cart</code>, <code>CartItem</code>, <code>CustomerOrder</code>, <code>OrderItem</code></td>
+                <td>Persistent schema &amp; uniqueness constraints</td>
+              </tr>
+              <tr>
+                <td><code>security</code></td>
+                <td><code>BookstoreUserDetailsService</code>, <code>JwtService</code></td>
+                <td>User lookup &amp; HS256 token issuance (1h TTL)</td>
+              </tr>
+              <tr>
+                <td><code>exception</code></td>
+                <td><code>ApiExceptionHandler</code> + 4 domain exceptions</td>
+                <td><code>ProblemDetail</code> HTTP error mapping</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Database tables &amp; constraints</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Key columns &amp; constraints</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>books</code></td>
+                <td><code>id</code>, <code>title</code>, <code>author</code>, <code>price</code> (<code>BigDecimal</code>). Seeded with 20 books via <code>data.sql</code>.</td>
+              </tr>
+              <tr>
+                <td><code>user_accounts</code></td>
+                <td><code>id</code>, unique lowercase <code>email</code>, <code>password_hash</code>.</td>
+              </tr>
+              <tr>
+                <td><code>carts</code></td>
+                <td><code>id</code>, unique FK to owner <code>user_accounts</code>. Not created on empty reads.</td>
+              </tr>
+              <tr>
+                <td><code>cart_items</code></td>
+                <td><code>id</code>, FK to <code>carts</code> &amp; <code>books</code>, unique <code>(cart_id, book_id)</code>, <code>quantity</code>, orphan removal.</td>
+              </tr>
+              <tr>
+                <td><code>customer_orders</code></td>
+                <td><code>id</code>, FK to owner <code>user_accounts</code>, <code>created_at</code> (ms precision), <code>total</code>.</td>
+              </tr>
+              <tr>
+                <td><code>order_items</code></td>
+                <td><code>id</code>, FK to <code>customer_orders</code>, snapshot <code>book_id</code>, <code>title</code>, <code>author</code>, <code>unit_price</code>, <code>quantity</code>, <code>subtotal</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Error contract (<code>ProblemDetail</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Condition</th>
+                <th>Extra property</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>400</code></td>
+                <td>Validation failure, quantity &gt; 10, empty cart checkout</td>
+                <td><code>errors: { field: message }</code> on validation errors</td>
+              </tr>
+              <tr>
+                <td><code>401</code></td>
+                <td>Invalid credentials, missing user, missing/invalid/expired JWT</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><code>404</code></td>
+                <td>Missing book, cart item, order, or order owned by another user</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><code>409</code></td>
+                <td>Duplicate email on registration</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FLOWS -->
+      <section id="panel-flows" role="tabpanel" aria-labelledby="tab-flows" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Flows</h1>
+            <p class="panel-lead">Step-by-step request and state sequences for the core user journeys.</p>
+          </div>
+          <a class="source-link" href="flows.md">flows.md</a>
+        </div>
+
+        <div class="flow-block">
+          <h2>1. Registration &amp; sign-in</h2>
+          <ol class="flow-steps">
+            <li>User submits <code>/register</code>. Client validates email format (≤254), password length (8–128), and confirmation match.</li>
+            <li><code>POST /api/auth/register</code> normalizes email to lowercase, hashes password with PBKDF2, and inserts into <code>user_accounts</code>. Duplicate email returns <code>409</code>.</li>
+            <li>On <code>201</code>, user is redirected to <code>/login</code> with <code>registeredEmail</code> prefilled and a confirmation banner.</li>
+            <li><code>POST /api/auth/login</code> authenticates via <code>AuthenticationManager</code> and returns a 1-hour HS256 JWT + <code>UserResponse</code>.</li>
+            <li>Token is stored in <code>sessionStorage</code> (<code>bookstore.accessToken</code>) and the app navigates to <code>state.from</code> or <code>/</code>.</li>
+          </ol>
+        </div>
+
+        <div class="flow-block">
+          <h2>2. Session restoration &amp; 401 expiry</h2>
+          <ol class="flow-steps">
+            <li>On startup, <code>AuthProvider</code> reads <code>sessionStorage.getItem('bookstore.accessToken')</code>.</li>
+            <li>If found, it calls <code>GET /api/users/me</code> with an <code>AbortController</code> while keeping <code>isRestoring = true</code>.</li>
+            <li>On <code>200</code>, user state is restored and <code>CartProvider</code> automatically fetches <code>GET /api/cart</code>.</li>
+            <li>If any authenticated request receives <code>401</code>, <code>apiRequest</code> triggers <code>clearSession()</code>, wiping the token, user, and token-scoped cart.</li>
+            <li><strong>Sign out</strong> clears client state locally and navigates to <code>/</code>; no backend request is sent.</li>
+          </ol>
+        </div>
+
+        <div class="flow-block">
+          <h2>3. Catalog browsing &amp; inline stepper</h2>
+          <ol class="flow-steps">
+            <li><code>CatalogRoute</code> parses <code>?page=N</code> (1-indexed) and requests <code>GET /api/books?page=&lt;page&gt;&amp;size=9</code>.</li>
+            <li>In-flight requests abort on page change or unmount. Out-of-range pages show an empty state with a button back to page 1.</li>
+            <li>Anonymous clicks on <strong>Add to cart</strong> display a notice linking to <code>/login</code> with return path state.</li>
+            <li>Signed-in clicks call <code>POST /api/cart/items</code> (<code>quantity: 1</code>). Once in cart, the card displays <code>N in cart</code> and an inline <code>- qty +</code> stepper.</li>
+            <li>Decrementing from <code>1</code> removes the item (<code>DELETE</code>); incrementing disables at <code>10</code>. <code>busyBookIds</code> blocks duplicate clicks per book.</li>
+          </ol>
+        </div>
+
+        <div class="flow-block">
+          <h2>4. Cart updates &amp; removal</h2>
+          <ol class="flow-steps">
+            <li><code>+</code> / <code>-</code> on <code>CartItemRow</code> calls <code>PUT /api/cart/items/{bookId}</code> with the explicit target quantity; client replaces cart state directly from the <code>200</code> response.</li>
+            <li>Remove (trash button) calls <code>DELETE /api/cart/items/{bookId}</code> (<code>204 No Content</code>) and then immediately calls <code>GET /api/cart</code> to refresh server-calculated totals.</li>
+            <li>Backend locks the owner's <code>user_accounts</code> row so concurrent requests cannot lose updates or create duplicate carts.</li>
+          </ol>
+        </div>
+
+        <div class="flow-block">
+          <h2>5. Checkout &amp; order confirmation</h2>
+          <div class="diagram" aria-label="Checkout sequence diagram" style="margin-top:0.75rem;">
+            <svg width="780" height="118" viewBox="0 0 780 118" xmlns="http://www.w3.org/2000/svg" role="img">
+              <defs>
+                <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5f5b53" />
+                </marker>
+              </defs>
+              <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" text-anchor="middle">
+                <rect x="8" y="28" width="136" height="58" rx="7" fill="#fcfbf8" stroke="#1d3a2f" stroke-width="1.3" />
+                <text x="76" y="53" font-weight="600" fill="#1f1e1a">CheckoutPage</text>
+                <text x="76" y="70" font-size="10.5" fill="#5f5b53">Place order</text>
+
+                <line x1="144" y1="57" x2="210" y2="57" stroke="#5f5b53" stroke-width="1.4" marker-end="url(#arrow2)" />
+                <text x="177" y="47" font-size="10" fill="#5f5b53">POST /orders</text>
+
+                <rect x="214" y="18" width="194" height="78" rx="7" fill="#eaf0ed" stroke="#c5d4cd" stroke-width="1.3" />
+                <text x="311" y="42" font-weight="600" fill="#1d3a2f">OrderService (@Transactional)</text>
+                <text x="311" y="60" font-size="10.5" fill="#1f1e1a">1. Lock owner row</text>
+                <text x="311" y="75" font-size="10.5" fill="#1f1e1a">2. Snapshot items &amp; clear cart</text>
+
+                <line x1="408" y1="57" x2="474" y2="57" stroke="#5f5b53" stroke-width="1.4" marker-end="url(#arrow2)" />
+                <text x="441" y="47" font-size="10" fill="#5f5b53">201 Order</text>
+
+                <rect x="478" y="28" width="128" height="58" rx="7" fill="#fcfbf8" stroke="#c5d4cd" stroke-width="1.2" />
+                <text x="542" y="53" font-weight="600" fill="#1f1e1a">clearCart()</text>
+                <text x="542" y="70" font-size="10.5" fill="#5f5b53">route state</text>
+
+                <line x1="606" y1="57" x2="646" y2="57" stroke="#5f5b53" stroke-width="1.4" marker-end="url(#arrow2)" />
+
+                <rect x="650" y="28" width="122" height="58" rx="7" fill="#fcfbf8" stroke="#1d3a2f" stroke-width="1.3" />
+                <text x="711" y="53" font-weight="600" fill="#1f1e1a">/orders/:id</text>
+                <text x="711" y="70" font-size="10.5" fill="#5f5b53">GET verify</text>
+              </g>
+            </svg>
+          </div>
+          <ol class="flow-steps">
+            <li>If checkout fails with HTTP <code>400</code> (empty cart), the UI refreshes the cart and displays an alert. On network or server failures, the cart is retained so the user can retry.</li>
+            <li>On <code>201</code>, shared cart state clears via <code>clearCart()</code>, and navigation replaces the history entry with <code>/orders/:orderId</code> passing <code>{ order }</code> in route state.</li>
+            <li><code>OrderConfirmation</code> renders immediately from route state and also fetches <code>GET /api/orders/{orderId}</code> to verify the persisted snapshot.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SCREENSHOTS -->
+      <section id="panel-screenshots" role="tabpanel" aria-labelledby="tab-screenshots" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Screenshots</h1>
+            <p class="panel-lead">Captured from the production build (<code>vite preview</code>) backed by a live <code>bookstore-api</code> instance at 1280px desktop width. Click any image to zoom.</p>
+          </div>
+          <a class="source-link" href="screenshots/">screenshots/</a>
+        </div>
+
+        <div class="shots-grid">
+          <figure class="shot-card wide">
+            <button class="shot-btn" type="button" data-full="screenshots/01-catalog.png" data-caption="Book catalog (public) — Page 1 of 3 showing 9 of 20 seeded books with INR pricing">
+              <img src="screenshots/01-catalog.png" alt="Public book catalog showing 9 book cards, pagination controls, and Sign in / Create account header links" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>1. Book catalog (public)</strong>
+              <span><code>/</code> — 9 books per page, URL-synced pagination, <code>₹</code> formatting, and anonymous header controls.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button class="shot-btn" type="button" data-full="screenshots/02-register.png" data-caption="Registration page — client and server field validation">
+              <img src="screenshots/02-register.png" alt="Create account form with email, password, and confirm password fields" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>2. Create account</strong>
+              <span><code>/register</code> — email, password (8+ chars), and confirmation validation.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button class="shot-btn" type="button" data-full="screenshots/03-login.png" data-caption="Sign-in page — post-registration banner and prefilled email">
+              <img src="screenshots/03-login.png" alt="Sign in form showing Account created banner and prefilled email" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>3. Sign in</strong>
+              <span><code>/login</code> — prefilled email and success banner after account creation.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card wide">
+            <button class="shot-btn" type="button" data-full="screenshots/04-catalog-in-cart.png" data-caption="Book catalog (signed in) — inline quantity steppers, cart badges, and header counter">
+              <img src="screenshots/04-catalog-in-cart.png" alt="Signed-in catalog displaying N in cart badges, inline quantity steppers, notice alert, and header cart count 4" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>4. Book catalog (signed in)</strong>
+              <span><code>/</code> — <code>N in cart</code> badges, inline <code>- qty +</code> steppers, notice banner, and header cart badge (<code>4</code>).</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button class="shot-btn" type="button" data-full="screenshots/05-cart.png" data-caption="Shopping cart — line subtotals, steppers, remove buttons, and server-calculated total">
+              <img src="screenshots/05-cart.png" alt="Shopping cart showing 3 books, quantity steppers, remove buttons, and order summary totaling ₹139.96" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>5. Shopping cart</strong>
+              <span><code>/cart</code> — server-calculated subtotals and total (<code>₹139.96</code>), quantity steppers, and removal.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button class="shot-btn" type="button" data-full="screenshots/06-checkout.png" data-caption="Checkout review — summary before submitting POST /api/orders">
+              <img src="screenshots/06-checkout.png" alt="Checkout review page listing order items and Place order button" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>6. Checkout review</strong>
+              <span><code>/checkout</code> — read-only item review and <strong>Place order</strong> confirmation.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card wide">
+            <button class="shot-btn" type="button" data-full="screenshots/07-order-confirmation.png" data-caption="Order confirmation — saved order ID, timestamp, immutable item snapshots, and total">
+              <img src="screenshots/07-order-confirmation.png" alt="Order confirmed card showing order ID #2, timestamp, itemized snapshots, and total ₹139.96" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>7. Order confirmation</strong>
+              <span><code>/orders/:orderId</code> — order ID, formatted timestamp, immutable item snapshots, and cleared header cart badge.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- TESTING -->
+      <section id="panel-testing" role="tabpanel" aria-labelledby="tab-testing" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Testing</h1>
+            <p class="panel-lead">Automated checks and test coverage across both repositories.</p>
+          </div>
+          <a class="source-link" href="testing.md">testing.md</a>
+        </div>
+
+        <h2>Frontend (<code>bookstore-web</code>)</h2>
+        <pre><code>npm test          # Vitest single run (9 files, 48 tests)
+npm run test:watch
+npm run lint      # ESLint
+npm run build     # tsc -b &amp;&amp; vite build</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test file</th>
+                <th>Tests</th>
+                <th>Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src/lib/api.test.ts</code></td>
+                <td>5</td>
+                <td>JSON bodies, bearer header, <code>204</code>, <code>ProblemDetail</code> errors, network failures, <code>401</code> callback</td>
+              </tr>
+              <tr>
+                <td><code>src/features/auth/AuthProvider.test.tsx</code></td>
+                <td>4</td>
+                <td>Session restore via <code>/api/users/me</code>, <code>401</code> cleanup, login/logout</td>
+              </tr>
+              <tr>
+                <td><code>src/features/auth/LoginPage.test.tsx</code></td>
+                <td>4</td>
+                <td>Validation, login &amp; redirect, server error alerts</td>
+              </tr>
+              <tr>
+                <td><code>src/features/auth/RegisterPage.test.tsx</code></td>
+                <td>3</td>
+                <td>Field validation, <code>409</code> duplicate email, redirect with prefilled email</td>
+              </tr>
+              <tr>
+                <td><code>src/features/cart/CartProvider.test.tsx</code></td>
+                <td>4</td>
+                <td>Token-scoped fetch, add/update replace, remove re-fetch, <code>clearCart</code></td>
+              </tr>
+              <tr>
+                <td><code>src/features/cart/CartPage.test.tsx</code></td>
+                <td>7</td>
+                <td>States, quantity stepper, max-10 cap, removal</td>
+              </tr>
+              <tr>
+                <td><code>src/features/catalog/CatalogPage.test.tsx</code></td>
+                <td>10</td>
+                <td>Skeleton, retry, empty &amp; out-of-range, pagination, INR format, inline stepper</td>
+              </tr>
+              <tr>
+                <td><code>src/features/checkout/CheckoutPage.test.tsx</code></td>
+                <td>6</td>
+                <td>Review, successful checkout, failure retention, confirmation loading &amp; invalid ID</td>
+              </tr>
+              <tr>
+                <td><code>src/App.test.tsx</code></td>
+                <td>5</td>
+                <td>Route integration across anonymous prompt, sign-in redirect, catalog, and cart</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Backend (<code>bookstore-api</code>)</h2>
+        <pre><code>.\mvnw.cmd verify   # macOS/Linux: ./mvnw verify</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test class</th>
+                <th>Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>BookstoreApiApplicationTests.java</code></td>
+                <td>Spring Boot application context startup</td>
+              </tr>
+              <tr>
+                <td><code>controller/BookControllerTest.java</code></td>
+                <td>Catalog JSON, pagination parameters, empty results, protected route checks</td>
+              </tr>
+              <tr>
+                <td><code>repository/BookRepositoryTest.java</code></td>
+                <td>JPA persistence against H2</td>
+              </tr>
+              <tr>
+                <td><code>integration/AuthIntegrationTest.java</code></td>
+                <td>Registration, validation, duplicates, login, JWT expiry/issuer/tampering, statelessness</td>
+              </tr>
+              <tr>
+                <td><code>integration/CartIntegrationTest.java</code></td>
+                <td>Empty cart, add/increment/update/delete, totals, isolation, concurrency, max limit</td>
+              </tr>
+              <tr>
+                <td><code>integration/OrderIntegrationTest.java</code></td>
+                <td>Totals, cart clearing, snapshots, ownership, empty cart rejection, concurrent checkout</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>Online Bookstore Documentation</span>
+        <span>Zero external dependencies · Static HTML / CSS / JS + Markdown</span>
+      </div>
+    </footer>
+
+    <dialog id="lightbox" aria-label="Screenshot preview">
+      <div class="lightbox-frame">
+        <div class="lightbox-bar">
+          <span id="lightbox-caption"></span>
+          <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+        </div>
+        <div class="lightbox-img-wrap" id="lightbox-img-wrap"></div>
+      </div>
+    </dialog>
+
+    <script>
+      (function () {
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+        const panels = new Map(
+          tabs.map((tab) => [tab.dataset.tab, document.getElementById(tab.getAttribute("aria-controls"))])
+        );
+        const validTabs = new Set(tabs.map((t) => t.dataset.tab));
+
+        function activateTab(name, updateHash) {
+          const target = validTabs.has(name) ? name : "overview";
+          for (const tab of tabs) {
+            const selected = tab.dataset.tab === target;
+            tab.setAttribute("aria-selected", selected ? "true" : "false");
+            tab.tabIndex = selected ? 0 : -1;
+            const panel = panels.get(tab.dataset.tab);
+            if (panel) panel.hidden = !selected;
+          }
+          if (updateHash && location.hash !== "#" + target) {
+            history.replaceState(null, "", "#" + target);
+          }
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => {
+            activateTab(tab.dataset.tab, true);
+            window.scrollTo({ top: 0, behavior: "instant" });
+          });
+
+          tab.addEventListener("keydown", (event) => {
+            let nextIndex = null;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+            if (event.key === "Home") nextIndex = 0;
+            if (event.key === "End") nextIndex = tabs.length - 1;
+            if (nextIndex !== null) {
+              event.preventDefault();
+              const nextTab = tabs[nextIndex];
+              nextTab.focus();
+              activateTab(nextTab.dataset.tab, true);
+            }
+          });
+        });
+
+        window.addEventListener("hashchange", () => {
+          const hash = location.hash.slice(1);
+          if (validTabs.has(hash)) activateTab(hash, false);
+        });
+
+        const initial = location.hash.slice(1);
+        activateTab(validTabs.has(initial) ? initial : "overview", false);
+
+        // Lightbox for screenshots
+        const dialog = document.getElementById("lightbox");
+        const lbWrap = document.getElementById("lightbox-img-wrap");
+        const lbCaption = document.getElementById("lightbox-caption");
+        const lbClose = document.getElementById("lightbox-close");
+
+        document.querySelectorAll(".shot-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const img = document.createElement("img");
+            img.src = btn.dataset.full;
+            img.alt = btn.dataset.caption || "";
+            lbWrap.replaceChildren(img);
+            lbCaption.textContent = btn.dataset.caption || "";
+            if (typeof dialog.showModal === "function") {
+              dialog.showModal();
+            }
+          });
+        });
+
+        lbClose.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("close", () => lbWrap.replaceChildren());
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>
+  </body>
+</html>
