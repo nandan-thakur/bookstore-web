@@ -218,4 +218,22 @@ describe('CheckoutPage and OrderConfirmation', () => {
     expect(within(alert).getByText(/order not found/i)).toBeInTheDocument()
     expect(mockedGetOrder).toHaveBeenCalledWith('jwt-123', 999, expect.any(AbortSignal))
   })
+
+  it('refreshes the cart when checkout returns 400 from a stale empty cart', async () => {
+    const user = userEvent.setup()
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-123')
+    mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+    mockedGetCart
+      .mockResolvedValueOnce(sampleCart)
+      .mockResolvedValueOnce({ items: [], total: 0 })
+    mockedPlaceOrder.mockRejectedValueOnce(new ApiError('Your cart is empty.', 400))
+
+    renderCheckoutApp()
+
+    await screen.findByText('Clean Code')
+    await user.click(screen.getByRole('button', { name: /place order/i }))
+
+    expect(await screen.findByText(/your cart is empty/i)).toBeInTheDocument()
+    expect(mockedGetCart).toHaveBeenCalledTimes(2)
+  })
 })

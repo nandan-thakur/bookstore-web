@@ -1,3 +1,5 @@
+export const MAX_ITEM_QUANTITY = 10
+
 export interface CartItem {
   bookId: number
   title: string

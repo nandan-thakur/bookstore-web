@@ -141,4 +141,29 @@ describe('App auth and cart integration', () => {
     expect(screen.getByRole('link', { name: /cart \(2 items\)/i })).toBeInTheDocument()
     expect(mockedUpdateCartItem).toHaveBeenCalledWith('stored-jwt', 1, 2)
   })
+
+  it('reads the catalog page from the URL query parameter', async () => {
+    window.history.pushState({}, '', '/?page=2')
+
+    render(<App />)
+
+    expect(await screen.findByText('Clean Code')).toBeInTheDocument()
+    expect(mockedGetBooks).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1, size: 9 }),
+    )
+  })
+
+  it('shows a session-expired notice when adding a book fails with 401', async () => {
+    const user = userEvent.setup()
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'stored-jwt')
+    mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+    mockedAddCartItem.mockRejectedValueOnce(new ApiError('Unauthorized', 401))
+
+    render(<App />)
+
+    const addButton = await screen.findByRole('button', { name: /add clean code to cart/i })
+    await user.click(addButton)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/session expired/i)
+  })
 })

@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { AlertCircleIcon, RefreshCwIcon, ShoppingCartIcon, XIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
+import { ApiError } from '@/lib/api'
 import { formatCurrency } from '@/lib/currency'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -58,34 +59,49 @@ function CartSkeleton() {
 export function CartPage() {
   const { isAuthenticated, isRestoring } = useAuth()
   const { cart, itemCount, isLoading, error, refreshCart, updateItem, removeItem } = useCart()
-  const [busyBookId, setBusyBookId] = useState<number | null>(null)
+  const [busyBookIds, setBusyBookIds] = useState<ReadonlySet<number>>(() => new Set())
   const [actionError, setActionError] = useState<string | null>(null)
 
+  const setBookBusy = (bookId: number, busy: boolean) => {
+    setBusyBookIds((prev) => {
+      const next = new Set(prev)
+      if (busy) {
+        next.add(bookId)
+      } else {
+        next.delete(bookId)
+      }
+      return next
+    })
+  }
+
+  const formatCartError = (err: unknown, fallback: string): string => {
+    if (err instanceof ApiError && err.status === 401) {
+      return 'Your session expired. Please sign in again.'
+    }
+    return err instanceof Error ? err.message : fallback
+  }
+
   const handleUpdateQuantity = async (bookId: number, quantity: number) => {
-    setBusyBookId(bookId)
+    setBookBusy(bookId, true)
     setActionError(null)
     try {
       await updateItem(bookId, quantity)
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : 'Unable to update item quantity.',
-      )
+      setActionError(formatCartError(err, 'Unable to update item quantity.'))
     } finally {
-      setBusyBookId(null)
+      setBookBusy(bookId, false)
     }
   }
 
   const handleRemove = async (bookId: number) => {
-    setBusyBookId(bookId)
+    setBookBusy(bookId, true)
     setActionError(null)
     try {
       await removeItem(bookId)
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : 'Unable to remove item from cart.',
-      )
+      setActionError(formatCartError(err, 'Unable to remove item from cart.'))
     } finally {
-      setBusyBookId(null)
+      setBookBusy(bookId, false)
     }
   }
 
@@ -200,7 +216,7 @@ export function CartPage() {
                   {index > 0 && <Separator />}
                   <CartItemRow
                     item={item}
-                    isBusy={busyBookId === item.bookId}
+                    isBusy={busyBookIds.has(item.bookId)}
                     onUpdateQuantity={handleUpdateQuantity}
                     onRemove={handleRemove}
                   />

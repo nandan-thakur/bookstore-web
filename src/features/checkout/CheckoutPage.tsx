@@ -9,6 +9,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 import { useCart } from '@/features/cart/useCart'
+import { ApiError } from '@/lib/api'
 import { formatCurrency } from '@/lib/currency'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -78,6 +79,13 @@ export function CheckoutPage() {
         state: { order },
       })
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setSubmitError('Your session expired. Please sign in again.')
+        return
+      }
+      if (err instanceof ApiError && err.status === 400) {
+        void refreshCart().catch(() => {})
+      }
       setSubmitError(
         err instanceof Error
           ? err.message

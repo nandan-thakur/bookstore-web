@@ -23,7 +23,6 @@ export function CartProvider({ children }: CartProviderProps) {
   const [cartState, setCartState] = useState<ScopedCartState | null>(null)
   const [errorState, setErrorState] = useState<ScopedErrorState | null>(null)
   const [loadingToken, setLoadingToken] = useState<string | null>(null)
-  const [reloadCount, setReloadCount] = useState(0)
 
   const activeToken = isAuthenticated && accessToken ? accessToken : null
 
@@ -56,7 +55,7 @@ export function CartProvider({ children }: CartProviderProps) {
       active = false
       controller.abort()
     }
-  }, [activeToken, reloadCount])
+  }, [activeToken])
 
   const requireToken = useCallback((): string => {
     if (!activeToken) {
@@ -79,7 +78,6 @@ export function CartProvider({ children }: CartProviderProps) {
       const message =
         error instanceof Error ? error.message : 'Unable to load your shopping cart.'
       setErrorState({ token: activeToken, message })
-      setReloadCount((count) => count + 1)
       throw error
     } finally {
       setLoadingToken((current) => (current === activeToken ? null : current))

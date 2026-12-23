@@ -34,9 +34,11 @@ export interface CatalogNotice {
 }
 
 interface CatalogPageProps {
+  page?: number
+  onPageChange?: (page: number) => void
   pageSize?: number
   cartQuantities?: ReadonlyMap<number, number>
-  busyBookId?: number | null
+  busyBookIds?: ReadonlySet<number>
   onAddToCart?: (book: Book) => void
   onUpdateQuantity?: (book: Book, quantity: number) => void
   onRemoveFromCart?: (book: Book) => void
@@ -72,22 +74,25 @@ function CatalogSkeleton() {
 }
 
 export function CatalogPage({
+  page: controlledPage,
+  onPageChange,
   pageSize = DEFAULT_PAGE_SIZE,
   cartQuantities,
-  busyBookId = null,
+  busyBookIds,
   onAddToCart,
   onUpdateQuantity,
   onRemoveFromCart,
   notice: controlledNotice,
   onDismissNotice,
 }: CatalogPageProps) {
-  const [page, setPage] = useState(0)
+  const [localPage, setLocalPage] = useState(0)
   const [bookPage, setBookPage] = useState<BookPage | null>(null)
   const [status, setStatus] = useState<CatalogStatus>('loading')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [localNotice, setLocalNotice] = useState<CatalogNotice | null>(null)
   const [reloadCount, setReloadCount] = useState(0)
 
+  const page = controlledPage !== undefined ? controlledPage : localPage
   const activeNotice = controlledNotice !== undefined ? controlledNotice : localNotice
   const dismissNotice = onDismissNotice ?? (() => setLocalNotice(null))
 
@@ -120,11 +125,21 @@ export function CatalogPage({
     }
   }, [page, pageSize, reloadCount])
 
-  const changePage = useCallback((nextPage: number) => {
-    setStatus('loading')
-    setErrorMessage(null)
-    setPage(nextPage)
-  }, [])
+  const changePage = useCallback(
+    (nextPage: number) => {
+      setStatus('loading')
+      setErrorMessage(null)
+      if (controlledNotice === undefined) {
+        setLocalNotice(null)
+      }
+      if (onPageChange) {
+        onPageChange(nextPage)
+      } else {
+        setLocalPage(nextPage)
+      }
+    },
+    [controlledNotice, onPageChange],
+  )
 
   const handleRetry = useCallback(() => {
     setStatus('loading')
@@ -221,7 +236,25 @@ export function CatalogPage({
         </Alert>
       )}
 
-      {status === 'success' && books.length === 0 && (
+      {status === 'success' && books.length === 0 && totalItems > 0 && page > 0 && (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BookOpenIcon />
+            </EmptyMedia>
+            <EmptyTitle>Page out of range</EmptyTitle>
+            <EmptyDescription>
+              There are {totalItems} books in the catalog, across {totalPages}{' '}
+              {totalPages === 1 ? 'page' : 'pages'}.
+            </EmptyDescription>
+          </EmptyHeader>
+          <Button type="button" onClick={() => changePage(0)}>
+            Go to first page
+          </Button>
+        </Empty>
+      )}
+
+      {status === 'success' && books.length === 0 && (totalItems === 0 || page === 0) && (
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -243,7 +276,7 @@ export function CatalogPage({
                 key={book.id}
                 book={book}
                 quantity={cartQuantities?.get(book.id) ?? 0}
-                isBusy={busyBookId === book.id}
+                isBusy={busyBookIds?.has(book.id) ?? false}
                 onAddToCart={handleAddToCart}
                 onUpdateQuantity={onUpdateQuantity}
                 onRemove={onRemoveFromCart}

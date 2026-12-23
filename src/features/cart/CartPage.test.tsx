@@ -175,4 +175,27 @@ describe('CartPage', () => {
     expect(screen.getByText('Clean Code')).toBeInTheDocument()
     expect(screen.getByText('₹94.97')).toBeInTheDocument()
   })
+
+  it('disables increment and shows a max hint when quantity reaches 10', async () => {
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-123')
+    mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+    mockedGetCart.mockResolvedValueOnce({
+      items: [
+        {
+          bookId: 1,
+          title: 'Clean Code',
+          author: 'Robert C. Martin',
+          unitPrice: 29.99,
+          quantity: 10,
+          subtotal: 299.9,
+        },
+      ],
+      total: 299.9,
+    })
+
+    renderCartPage()
+
+    expect(await screen.findByText('Max 10')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /increase quantity of clean code/i })).toBeDisabled()
+  })
 })

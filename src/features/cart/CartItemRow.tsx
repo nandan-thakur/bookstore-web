@@ -1,7 +1,7 @@
 import { MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { formatCurrency } from '@/lib/currency'
 import { Button } from '@/components/ui/button'
-import type { CartItem } from './cart.types'
+import { MAX_ITEM_QUANTITY, type CartItem } from './cart.types'
 
 interface CartItemRowProps {
   item: CartItem
@@ -16,6 +16,8 @@ export function CartItemRow({
   onUpdateQuantity,
   onRemove,
 }: CartItemRowProps) {
+  const isAtMaxQuantity = item.quantity >= MAX_ITEM_QUANTITY
+
   return (
     <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -51,12 +53,23 @@ export function CartItemRow({
             variant="outline"
             size="icon-sm"
             aria-label={`Increase quantity of ${item.title}`}
-            disabled={isBusy}
+            title={
+              isAtMaxQuantity
+                ? `Maximum ${MAX_ITEM_QUANTITY} per book`
+                : undefined
+            }
+            disabled={isBusy || isAtMaxQuantity}
             onClick={() => onUpdateQuantity(item.bookId, item.quantity + 1)}
           >
             <PlusIcon />
           </Button>
         </div>
+
+        {isAtMaxQuantity && (
+          <span className="text-xs text-muted-foreground">
+            Max {MAX_ITEM_QUANTITY}
+          </span>
+        )}
 
         <span className="min-w-20 text-right text-sm font-semibold tabular-nums text-foreground">
           {formatCurrency(item.subtotal)}

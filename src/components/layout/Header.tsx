@@ -48,7 +48,7 @@ export function Header() {
                 <span>Cart</span>
                 {itemCount > 0 && (
                   <Badge variant="secondary" className="tabular-nums">
-                    {itemCount}
+                    {itemCount > 99 ? '99+' : itemCount}
                   </Badge>
                 )}
               </Link>

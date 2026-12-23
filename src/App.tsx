@@ -1,5 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -12,13 +19,54 @@ import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { OrderConfirmation } from '@/features/checkout/OrderConfirmation'
 import { CatalogPage, type CatalogNotice } from '@/features/catalog/CatalogPage'
 import type { Book } from '@/features/catalog/catalog.types'
+import { ApiError } from '@/lib/api'
+
+function parsePageParam(value: string | null): number {
+  if (!value) return 0
+  const parsed = Number.parseInt(value, 10)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed - 1 : 0
+}
 
 function CatalogRoute() {
   const { isAuthenticated } = useAuth()
   const { cart, addItem, updateItem, removeItem } = useCart()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [notice, setNotice] = useState<CatalogNotice | null>(null)
-  const [busyBookId, setBusyBookId] = useState<number | null>(null)
+  const [busyBookIds, setBusyBookIds] = useState<ReadonlySet<number>>(() => new Set())
+
+  const page = parsePageParam(searchParams.get('page'))
+
+  const handlePageChange = useCallback(
+    (nextPage: number) => {
+      setNotice(null)
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (nextPage <= 0) {
+            next.delete('page')
+          } else {
+            next.set('page', String(nextPage + 1))
+          }
+          return next
+        },
+        { replace: false },
+      )
+    },
+    [setSearchParams],
+  )
+
+  const setBookBusy = useCallback((bookId: number, busy: boolean) => {
+    setBusyBookIds((prev) => {
+      const next = new Set(prev)
+      if (busy) {
+        next.add(bookId)
+      } else {
+        next.delete(bookId)
+      }
+      return next
+    })
+  }, [])
 
   const cartQuantities = useMemo(() => {
     const map = new Map<number, number>()
@@ -30,13 +78,26 @@ function CatalogRoute() {
     return map
   }, [cart])
 
-  const showError = useCallback((title: string, error: unknown, fallback: string) => {
-    setNotice({
-      variant: 'destructive',
-      title,
-      description: error instanceof Error ? error.message : fallback,
-    })
-  }, [])
+  const showError = useCallback(
+    (title: string, error: unknown, fallback: string) => {
+      if (error instanceof ApiError && error.status === 401) {
+        setNotice({
+          variant: 'destructive',
+          title: 'Session expired',
+          description: 'Your session expired. Please sign in again.',
+          actionLabel: 'Sign in',
+          onAction: () => navigate('/login', { state: { from: '/' } }),
+        })
+        return
+      }
+      setNotice({
+        variant: 'destructive',
+        title,
+        description: error instanceof Error ? error.message : fallback,
+      })
+    },
+    [navigate],
+  )
 
   const handleAddToCart = useCallback(
     (book: Book) => {
@@ -48,7 +109,7 @@ function CatalogRoute() {
           onAction: () => {
             navigate('/login', {
               state: {
-                from: '/',
+                from: page > 0 ? `/?page=${page + 1}` : '/',
                 notice: `Sign in to add "${book.title}" to your cart.`,
               },
             })
@@ -57,7 +118,7 @@ function CatalogRoute() {
         return
       }
 
-      setBusyBookId(book.id)
+      setBookBusy(book.id, true)
       void addItem(book.id, 1)
         .then(() => {
           setNotice({
@@ -75,15 +136,15 @@ function CatalogRoute() {
           )
         })
         .finally(() => {
-          setBusyBookId((current) => (current === book.id ? null : current))
+          setBookBusy(book.id, false)
         })
     },
-    [isAuthenticated, addItem, navigate, showError],
+    [isAuthenticated, addItem, navigate, page, setBookBusy, showError],
   )
 
   const handleUpdateQuantity = useCallback(
     (book: Book, quantity: number) => {
-      setBusyBookId(book.id)
+      setBookBusy(book.id, true)
       setNotice(null)
       void updateItem(book.id, quantity)
         .catch((error: unknown) => {
@@ -94,15 +155,15 @@ function CatalogRoute() {
           )
         })
         .finally(() => {
-          setBusyBookId((current) => (current === book.id ? null : current))
+          setBookBusy(book.id, false)
         })
     },
-    [updateItem, showError],
+    [updateItem, setBookBusy, showError],
   )
 
   const handleRemoveFromCart = useCallback(
     (book: Book) => {
-      setBusyBookId(book.id)
+      setBookBusy(book.id, true)
       setNotice(null)
       void removeItem(book.id)
         .catch((error: unknown) => {
@@ -113,16 +174,18 @@ function CatalogRoute() {
           )
         })
         .finally(() => {
-          setBusyBookId((current) => (current === book.id ? null : current))
+          setBookBusy(book.id, false)
         })
     },
-    [removeItem, showError],
+    [removeItem, setBookBusy, showError],
   )
 
   return (
     <CatalogPage
+      page={page}
+      onPageChange={handlePageChange}
       cartQuantities={cartQuantities}
-      busyBookId={busyBookId}
+      busyBookIds={busyBookIds}
       onAddToCart={handleAddToCart}
       onUpdateQuantity={handleUpdateQuantity}
       onRemoveFromCart={handleRemoveFromCart}

@@ -195,4 +195,47 @@ describe('CatalogPage', () => {
       expect(screen.getByRole('status')).toHaveTextContent(/sign in/i)
     })
   })
+
+  it('disables increment when a book reaches the maximum quantity of 10', async () => {
+    mockedGetBooks.mockResolvedValueOnce(makePage([sampleBooks[0]]))
+
+    render(<CatalogPage cartQuantities={new Map([[1, 10]])} />)
+
+    expect(await screen.findByText('10 in cart')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /increase quantity of clean code/i })).toBeDisabled()
+  })
+
+  it('shows a recovery message when the requested page is out of range', async () => {
+    const user = userEvent.setup()
+    mockedGetBooks
+      .mockResolvedValueOnce(
+        makePage([], {
+          page: 5,
+          size: 9,
+          totalItems: 20,
+          totalPages: 3,
+          hasNext: false,
+          hasPrevious: true,
+        }),
+      )
+      .mockResolvedValueOnce(
+        makePage([sampleBooks[0]], {
+          page: 0,
+          size: 9,
+          totalItems: 20,
+          totalPages: 3,
+          hasNext: true,
+          hasPrevious: false,
+        }),
+      )
+
+    const onPageChange = vi.fn()
+    render(<CatalogPage page={5} onPageChange={onPageChange} />)
+
+    expect(await screen.findByText(/page out of range/i)).toBeInTheDocument()
+    expect(screen.queryByText(/no books available/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /go to first page/i }))
+    expect(onPageChange).toHaveBeenCalledWith(0)
+  })
 })

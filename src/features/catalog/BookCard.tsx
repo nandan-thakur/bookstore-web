@@ -1,4 +1,5 @@
 import { BookOpenIcon, MinusIcon, PlusIcon, ShoppingCartIcon } from 'lucide-react'
+import { MAX_ITEM_QUANTITY } from '@/features/cart/cart.types'
 import { formatCurrency } from '@/lib/currency'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ export function BookCard({
   onRemove,
 }: BookCardProps) {
   const isInCart = quantity > 0
+  const isAtMaxQuantity = quantity >= MAX_ITEM_QUANTITY
 
   const handleDecrement = () => {
     if (quantity <= 1) {
@@ -107,7 +109,12 @@ export function BookCard({
                 variant="outline"
                 size="icon-sm"
                 aria-label={`Increase quantity of ${book.title}`}
-                disabled={isBusy}
+                title={
+                  isAtMaxQuantity
+                    ? `Maximum ${MAX_ITEM_QUANTITY} per book`
+                    : undefined
+                }
+                disabled={isBusy || isAtMaxQuantity}
                 onClick={() => onUpdateQuantity?.(book, quantity + 1)}
               >
                 <PlusIcon />
