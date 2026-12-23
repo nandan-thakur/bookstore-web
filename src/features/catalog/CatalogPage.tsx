@@ -20,6 +20,7 @@ import { BookCard } from './BookCard'
 export interface CatalogNotice {
   title: string
   description: string
+  variant?: 'default' | 'destructive'
   actionLabel?: string
   onAction?: () => void
 }
@@ -145,8 +146,11 @@ export function CatalogPage({
       <Separator />
 
       {activeNotice && (
-        <Alert role="status">
-          <InfoIcon />
+        <Alert
+          variant={activeNotice.variant}
+          role={activeNotice.variant === 'destructive' ? 'alert' : 'status'}
+        >
+          {activeNotice.variant === 'destructive' ? <AlertCircleIcon /> : <InfoIcon />}
           <AlertTitle>{activeNotice.title}</AlertTitle>
           <AlertDescription className="flex flex-col items-start gap-3">
             <span>{activeNotice.description}</span>

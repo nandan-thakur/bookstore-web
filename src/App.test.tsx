@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBooks } from '@/features/catalog/catalog.api'
 import { getCurrentUser, loginUser, registerUser } from '@/features/auth/auth.api'
 import { TOKEN_STORAGE_KEY } from '@/features/auth/AuthContext'
+import { addCartItem, getCart, removeCartItem, updateCartItem } from '@/features/cart/cart.api'
 import { ApiError } from '@/lib/api'
 import App from './App'
 
@@ -17,12 +18,23 @@ vi.mock('@/features/auth/auth.api', () => ({
   registerUser: vi.fn(),
 }))
 
+vi.mock('@/features/cart/cart.api', () => ({
+  getCart: vi.fn(),
+  addCartItem: vi.fn(),
+  updateCartItem: vi.fn(),
+  removeCartItem: vi.fn(),
+}))
+
 const mockedGetBooks = vi.mocked(getBooks)
 const mockedGetCurrentUser = vi.mocked(getCurrentUser)
 const mockedLoginUser = vi.mocked(loginUser)
 const mockedRegisterUser = vi.mocked(registerUser)
+const mockedGetCart = vi.mocked(getCart)
+const mockedAddCartItem = vi.mocked(addCartItem)
+const mockedUpdateCartItem = vi.mocked(updateCartItem)
+const mockedRemoveCartItem = vi.mocked(removeCartItem)
 
-describe('App auth integration', () => {
+describe('App auth and cart integration', () => {
   beforeEach(() => {
     window.history.pushState({}, '', '/')
     sessionStorage.clear()
@@ -36,6 +48,22 @@ describe('App auth integration', () => {
       user: { id: 1, email: 'reader@example.com' },
     })
     mockedRegisterUser.mockResolvedValue({ id: 1, email: 'reader@example.com' })
+    mockedGetCart.mockResolvedValue({ items: [], total: 0 })
+    mockedAddCartItem.mockResolvedValue({
+      items: [
+        {
+          bookId: 1,
+          title: 'Clean Code',
+          author: 'Robert C. Martin',
+          unitPrice: 29.99,
+          quantity: 1,
+          subtotal: 29.99,
+        },
+      ],
+      total: 29.99,
+    })
+    mockedUpdateCartItem.mockResolvedValue({ items: [], total: 0 })
+    mockedRemoveCartItem.mockResolvedValue(undefined)
   })
 
   it('prompts anonymous visitors to sign in when adding a book and navigates to login', async () => {
@@ -69,5 +97,21 @@ describe('App auth integration', () => {
       expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument()
     })
     expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
+  })
+
+  it('adds a book when signed in and updates the header cart count', async () => {
+    const user = userEvent.setup()
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'stored-jwt')
+    mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+
+    render(<App />)
+
+    const addButton = await screen.findByRole('button', { name: /add clean code to cart/i })
+    await user.click(addButton)
+
+    const notice = await screen.findByRole('status')
+    expect(notice).toHaveTextContent(/added to cart/i)
+    expect(mockedAddCartItem).toHaveBeenCalledWith('stored-jwt', 1, 1)
+    expect(screen.getByRole('link', { name: /cart \(1 item\)/i })).toBeInTheDocument()
   })
 })

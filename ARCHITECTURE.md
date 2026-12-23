@@ -2,7 +2,7 @@
 
 ## Overview
 
-The frontend is a React TypeScript application built with Vite, Tailwind CSS v4, shadcn/ui (Base UI `nova` preset) and React Router. It connects to the separate Spring Boot Bookstore API through Vite's development proxy. The application provides the responsive book catalog along with registration, sign-in, same-tab session restoration and client-side sign-out.
+The frontend is a React TypeScript application built with Vite, Tailwind CSS v4, shadcn/ui (Base UI `nova` preset) and React Router. It connects to the separate Spring Boot Bookstore API through Vite's development proxy. The application provides the responsive book catalog, registration, sign-in, same-tab session restoration, client-side sign-out and authenticated shopping cart management.
 
 ## Frontend design
 
@@ -15,10 +15,11 @@ src/
 │   └── ui/              # Generated shadcn/ui primitives (Base UI)
 ├── features/
 │   ├── auth/            # Auth API, types, validation, Context/Provider, useAuth, Login/Register pages, tests
+│   ├── cart/            # Cart API, types, Context/Provider, useCart, CartItemRow, CartPage, tests
 │   └── catalog/         # Book catalog API, types, BookCard, CatalogPage, tests
 ├── lib/                 # Shared fetch client, currency formatter, cn utility
 ├── test/                # Vitest and Testing Library setup
-├── App.tsx              # Router, AuthProvider and layout composition
+├── App.tsx              # Router, AuthProvider, CartProvider and layout composition
 ├── index.css            # Tailwind v4 and semantic theme tokens
 └── main.tsx             # React entry point
 ```
@@ -40,7 +41,7 @@ Currency values are formatted with `Intl.NumberFormat` in `src/lib/currency.ts`.
 
 ### Catalog API
 
-`src/features/catalog/catalog.api.ts` calls `GET /api/books` via `apiRequest` and returns typed `Book` records (`id`, `title`, `author`, `price`). `CatalogPage` cancels in-flight requests on unmount and renders distinct skeleton loading, empty, retryable error and responsive grid states. When an anonymous visitor selects **Add to cart**, the route prompts them to sign in and links directly to `/login`.
+`src/features/catalog/catalog.api.ts` calls `GET /api/books` via `apiRequest` and returns typed `Book` records (`id`, `title`, `author`, `price`). `CatalogPage` cancels in-flight requests on unmount and renders distinct skeleton loading, empty, retryable error and responsive grid states. When an anonymous visitor selects **Add to cart**, the route prompts them to sign in and links directly to `/login`. Signed-in visitors add items through `CartProvider` and receive inline confirmation with a **View cart** action.
 
 ### Authentication and session management
 
@@ -53,9 +54,19 @@ Currency values are formatted with `Intl.NumberFormat` in `src/lib/currency.ts`.
 
 Navigation links in the header style React Router `<Link>` elements with `buttonVariants` so anchor link semantics are preserved.
 
-## Planned cart and checkout
+### Cart API
 
-`CartProvider` will retrieve the signed-in user's cart using `GET /api/cart`, replace state from `POST /api/cart/items` and `PUT /api/cart/items/{bookId}`, re-fetch after `DELETE /api/cart/items/{bookId}` returns `204`, and clear cart state on sign-out. Checkout will submit `POST /api/orders`, display the returned order confirmation, retrieve saved orders with `GET /api/orders/{orderId}`, clear shared cart state on success and retain it on failure.
+`CartProvider` manages the authenticated user's cart in `CartContext`, exposed through `useCart`, scoping cached cart data to the active bearer token so signing out or switching accounts never leaks stale state.
+
+- Retrieves the cart on sign-in with `GET /api/cart`.
+- Replaces shared cart state directly with the response from `POST /api/cart/items` and `PUT /api/cart/items/{bookId}`.
+- Calls `DELETE /api/cart/items/{bookId}` (`204 No Content`) and retrieves the authoritative cart again with `GET /api/cart`.
+- Displays server-calculated unit prices, quantities, subtotals and total, along with loading, empty, anonymous and recoverable error states.
+- Exposes `clearCart()` for clearing shared cart state after order completion, and shows the total item count badge in the header when signed in.
+
+## Planned checkout
+
+Checkout will submit `POST /api/orders`, display the returned order confirmation, retrieve saved orders with `GET /api/orders/{orderId}`, clear shared cart state on success and retain it on failure.
 
 ## Testing
 

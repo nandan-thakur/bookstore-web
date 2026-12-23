@@ -1,10 +1,13 @@
-import { BookOpenIcon, LogOutIcon } from 'lucide-react'
+import { BookOpenIcon, LogOutIcon, ShoppingCartIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
+import { useCart } from '@/features/cart/useCart'
 
 export function Header() {
   const { user, isAuthenticated, isRestoring, logout } = useAuth()
+  const { itemCount } = useCart()
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -32,8 +35,25 @@ export function Header() {
 
           {!isRestoring && isAuthenticated && user && (
             <>
+              <Link
+                to="/cart"
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                aria-label={
+                  itemCount > 0
+                    ? `Cart (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`
+                    : 'Cart'
+                }
+              >
+                <ShoppingCartIcon data-icon="inline-start" />
+                <span>Cart</span>
+                {itemCount > 0 && (
+                  <Badge variant="secondary" className="tabular-nums">
+                    {itemCount}
+                  </Badge>
+                )}
+              </Link>
               <span
-                className="hidden max-w-48 truncate text-sm text-muted-foreground sm:inline"
+                className="hidden max-w-44 truncate text-sm text-muted-foreground md:inline"
                 title={user.email}
               >
                 {user.email}

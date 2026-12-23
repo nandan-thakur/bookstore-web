@@ -5,11 +5,15 @@ import { AuthProvider } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { useAuth } from '@/features/auth/useAuth'
+import { CartPage } from '@/features/cart/CartPage'
+import { CartProvider } from '@/features/cart/CartProvider'
+import { useCart } from '@/features/cart/useCart'
 import { CatalogPage, type CatalogNotice } from '@/features/catalog/CatalogPage'
 import type { Book } from '@/features/catalog/catalog.types'
 
 function CatalogRoute() {
   const { isAuthenticated } = useAuth()
+  const { addItem } = useCart()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<CatalogNotice | null>(null)
 
@@ -32,12 +36,27 @@ function CatalogRoute() {
         return
       }
 
-      setNotice({
-        title: 'Cart unavailable',
-        description: `Shopping cart is not available yet for "${book.title}".`,
-      })
+      void addItem(book.id, 1)
+        .then(() => {
+          setNotice({
+            title: 'Added to cart',
+            description: `"${book.title}" has been added to your shopping cart.`,
+            actionLabel: 'View cart',
+            onAction: () => navigate('/cart'),
+          })
+        })
+        .catch((error: unknown) => {
+          setNotice({
+            variant: 'destructive',
+            title: 'Could not add book',
+            description:
+              error instanceof Error
+                ? error.message
+                : 'Unable to add this book to your cart right now.',
+          })
+        })
     },
-    [isAuthenticated, navigate],
+    [isAuthenticated, addItem, navigate],
   )
 
   return (
@@ -53,14 +72,17 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppLayout>
-          <Routes>
-            <Route path="/" element={<CatalogRoute />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </AppLayout>
+        <CartProvider>
+          <AppLayout>
+            <Routes>
+              <Route path="/" element={<CatalogRoute />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AppLayout>
+        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   )
