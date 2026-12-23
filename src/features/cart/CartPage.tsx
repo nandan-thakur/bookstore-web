@@ -225,6 +225,9 @@ export function CartPage() {
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-2">
+              <Link to="/checkout" className={buttonVariants({ className: 'w-full' })}>
+                Proceed to checkout
+              </Link>
               <Link to="/" className={buttonVariants({ variant: 'outline', className: 'w-full' })}>
                 Continue browsing
               </Link>

@@ -8,6 +8,8 @@ import { useAuth } from '@/features/auth/useAuth'
 import { CartPage } from '@/features/cart/CartPage'
 import { CartProvider } from '@/features/cart/CartProvider'
 import { useCart } from '@/features/cart/useCart'
+import { CheckoutPage } from '@/features/checkout/CheckoutPage'
+import { OrderConfirmation } from '@/features/checkout/OrderConfirmation'
 import { CatalogPage, type CatalogNotice } from '@/features/catalog/CatalogPage'
 import type { Book } from '@/features/catalog/catalog.types'
 
@@ -79,6 +81,8 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/orders/:orderId" element={<OrderConfirmation />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AppLayout>

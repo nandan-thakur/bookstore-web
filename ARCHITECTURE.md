@@ -2,7 +2,7 @@
 
 ## Overview
 
-The frontend is a React TypeScript application built with Vite, Tailwind CSS v4, shadcn/ui (Base UI `nova` preset) and React Router. It connects to the separate Spring Boot Bookstore API through Vite's development proxy. The application provides the responsive book catalog, registration, sign-in, same-tab session restoration, client-side sign-out and authenticated shopping cart management.
+The frontend is a React TypeScript application built with Vite, Tailwind CSS v4, shadcn/ui (Base UI `nova` preset) and React Router. It connects to the separate Spring Boot Bookstore API through Vite's development proxy. The application provides the responsive book catalog, registration, sign-in, same-tab session restoration, client-side sign-out, authenticated shopping cart management, checkout review and saved order confirmations.
 
 ## Frontend design
 
@@ -16,7 +16,8 @@ src/
 ├── features/
 │   ├── auth/            # Auth API, types, validation, Context/Provider, useAuth, Login/Register pages, tests
 │   ├── cart/            # Cart API, types, Context/Provider, useCart, CartItemRow, CartPage, tests
-│   └── catalog/         # Book catalog API, types, BookCard, CatalogPage, tests
+│   ├── catalog/         # Book catalog API, types, BookCard, CatalogPage, tests
+│   └── checkout/        # Order API, types, CheckoutPage, OrderConfirmation, tests
 ├── lib/                 # Shared fetch client, currency formatter, cn utility
 ├── test/                # Vitest and Testing Library setup
 ├── App.tsx              # Router, AuthProvider, CartProvider and layout composition
@@ -64,9 +65,13 @@ Navigation links in the header style React Router `<Link>` elements with `button
 - Displays server-calculated unit prices, quantities, subtotals and total, along with loading, empty, anonymous and recoverable error states.
 - Exposes `clearCart()` for clearing shared cart state after order completion, and shows the total item count badge in the header when signed in.
 
-## Planned checkout
+### Checkout and order API
 
-Checkout will submit `POST /api/orders`, display the returned order confirmation, retrieve saved orders with `GET /api/orders/{orderId}`, clear shared cart state on success and retain it on failure.
+`CheckoutPage` (`/checkout`) renders an order review from the shared cart and submits `POST /api/orders` with the bearer token.
+
+- On success, shared cart state is cleared via `clearCart()` and the user is navigated to `/orders/:orderId`.
+- On failure, the cart is retained and a recoverable error alert allows retrying.
+- `OrderConfirmation` (`/orders/:orderId`) retrieves the saved order via `GET /api/orders/{orderId}` (using the freshly created order from route state when available for immediate display) and renders its ID, formatted creation time, immutable item snapshots and server-calculated total.
 
 ## Testing
 
