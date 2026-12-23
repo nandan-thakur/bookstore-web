@@ -22,11 +22,11 @@ src/
 
 ## State management
 
-React Context API will share authentication and cart state through `AuthProvider` and `CartProvider` with `useAuth` and `useCart` hooks. Forms and other local interactions will use component state. The backend will own cart contents and totals.
+React Context API will share authentication and cart state through `AuthProvider` and `CartProvider` with `useAuth` and `useCart` hooks. `AuthContext` will manage the JWT access token and current user. Browser `sessionStorage` will retain the token across reloads of the same tab, allowing `GET /api/auth/me` to restore the current user. Sign-out or a rejected bearer token will clear the stored token and user state. Forms and other local interactions will use component state. The backend will own cart contents and totals.
 
 ## API integration
 
-Vite will proxy `/api` requests to the backend on port 8080 during development. A shared typed request helper will use native `fetch`, session cookies and the CSRF token header returned by `GET /api/auth/request-token`. It will refresh the token after successful login or logout and surface HTTP errors to the relevant feature.
+Vite will proxy `/api` requests to the backend on port 8080 during development. A shared typed request helper will use native `fetch` and include `Authorization: Bearer <accessToken>` on protected requests. Login returns an access token and user from `POST /api/auth/login`. Access tokens expire after one hour. A new login obtains another token.
 
 ## Testing
 

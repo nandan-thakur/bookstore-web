@@ -11,7 +11,8 @@
 - Use Tailwind CSS and shadcn/ui for the interface.
 - Use React Context API for shared authentication and cart state. Use local React state for component interactions.
 - Keep API calls and TypeScript payload definitions close to the feature that owns them.
-- Use the session cookie when calling the API. Obtain the CSRF token before mutations and refresh it after login or logout.
+- Store the current user and JWT access token in `AuthContext`. Keep the token in `sessionStorage` for same-tab reloads and clear it on logout or a rejected bearer token.
+- Send `Authorization: Bearer <token>` on protected requests through the shared API client. Keep registration and login public, and obtain a new token by signing in again after expiration.
 - Keep backend-calculated cart contents and totals authoritative.
 - Use clear loading, empty and error states and accessible forms and controls.
 

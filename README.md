@@ -2,7 +2,7 @@
 
 A React and TypeScript application for browsing books, managing a shopping cart and checking out. The repository currently contains the Vite starter application.
 
-The separate `bookstore-api` repository provides the Spring Boot REST API. See [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend design and [AGENTS.md](AGENTS.md) for development guidelines.
+The separate `bookstore-api` repository provides the Spring Boot REST API with JWT bearer authentication. See [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend design and [AGENTS.md](AGENTS.md) for development guidelines.
 
 ## Prerequisites
 
