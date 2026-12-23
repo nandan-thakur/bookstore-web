@@ -26,7 +26,7 @@ React Context API will share authentication and cart state through `AuthProvider
 
 ## API integration
 
-Vite will proxy `/api` requests to the backend on port 8080 during development. A shared typed request helper will use native `fetch`, session cookies and the CSRF token header returned by `GET /api/auth/csrf`. It will refresh the token after successful login or logout and surface HTTP errors to the relevant feature.
+Vite will proxy `/api` requests to the backend on port 8080 during development. A shared typed request helper will use native `fetch`, session cookies and the CSRF token header returned by `GET /api/auth/request-token`. It will refresh the token after successful login or logout and surface HTTP errors to the relevant feature.
 
 ## Testing
 
