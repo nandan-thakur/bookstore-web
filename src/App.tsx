@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthProvider } from '@/features/auth/AuthProvider'
@@ -15,9 +15,28 @@ import type { Book } from '@/features/catalog/catalog.types'
 
 function CatalogRoute() {
   const { isAuthenticated } = useAuth()
-  const { addItem } = useCart()
+  const { cart, addItem, updateItem, removeItem } = useCart()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<CatalogNotice | null>(null)
+  const [busyBookId, setBusyBookId] = useState<number | null>(null)
+
+  const cartQuantities = useMemo(() => {
+    const map = new Map<number, number>()
+    if (cart) {
+      for (const item of cart.items) {
+        map.set(item.bookId, item.quantity)
+      }
+    }
+    return map
+  }, [cart])
+
+  const showError = useCallback((title: string, error: unknown, fallback: string) => {
+    setNotice({
+      variant: 'destructive',
+      title,
+      description: error instanceof Error ? error.message : fallback,
+    })
+  }, [])
 
   const handleAddToCart = useCallback(
     (book: Book) => {
@@ -38,6 +57,7 @@ function CatalogRoute() {
         return
       }
 
+      setBusyBookId(book.id)
       void addItem(book.id, 1)
         .then(() => {
           setNotice({
@@ -48,22 +68,64 @@ function CatalogRoute() {
           })
         })
         .catch((error: unknown) => {
-          setNotice({
-            variant: 'destructive',
-            title: 'Could not add book',
-            description:
-              error instanceof Error
-                ? error.message
-                : 'Unable to add this book to your cart right now.',
-          })
+          showError(
+            'Could not add book',
+            error,
+            'Unable to add this book to your cart right now.',
+          )
+        })
+        .finally(() => {
+          setBusyBookId((current) => (current === book.id ? null : current))
         })
     },
-    [isAuthenticated, addItem, navigate],
+    [isAuthenticated, addItem, navigate, showError],
+  )
+
+  const handleUpdateQuantity = useCallback(
+    (book: Book, quantity: number) => {
+      setBusyBookId(book.id)
+      setNotice(null)
+      void updateItem(book.id, quantity)
+        .catch((error: unknown) => {
+          showError(
+            'Could not update quantity',
+            error,
+            'Unable to update item quantity right now.',
+          )
+        })
+        .finally(() => {
+          setBusyBookId((current) => (current === book.id ? null : current))
+        })
+    },
+    [updateItem, showError],
+  )
+
+  const handleRemoveFromCart = useCallback(
+    (book: Book) => {
+      setBusyBookId(book.id)
+      setNotice(null)
+      void removeItem(book.id)
+        .catch((error: unknown) => {
+          showError(
+            'Could not remove book',
+            error,
+            'Unable to remove this book from your cart right now.',
+          )
+        })
+        .finally(() => {
+          setBusyBookId((current) => (current === book.id ? null : current))
+        })
+    },
+    [removeItem, showError],
   )
 
   return (
     <CatalogPage
+      cartQuantities={cartQuantities}
+      busyBookId={busyBookId}
       onAddToCart={handleAddToCart}
+      onUpdateQuantity={handleUpdateQuantity}
+      onRemoveFromCart={handleRemoveFromCart}
       notice={notice}
       onDismissNotice={() => setNotice(null)}
     />

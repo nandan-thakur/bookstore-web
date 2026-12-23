@@ -38,11 +38,11 @@ Vite proxies `/api` requests to `http://localhost:8080` during development. `src
 - Parses Spring Boot `ProblemDetail` error payloads into `ApiError` instances carrying HTTP status, detail message and optional field errors.
 - Propagates `AbortError` cleanly when requests are cancelled and wraps network failures in `ApiError`.
 
-Currency values are formatted with `Intl.NumberFormat` in `src/lib/currency.ts`.
+Currency values are formatted in Indian Rupees (`en-IN`, `INR`, `₹`) with `Intl.NumberFormat` in `src/lib/currency.ts`.
 
 ### Catalog API
 
-`src/features/catalog/catalog.api.ts` calls `GET /api/books` via `apiRequest` and returns typed `Book` records (`id`, `title`, `author`, `price`). `CatalogPage` cancels in-flight requests on unmount and renders distinct skeleton loading, empty, retryable error and responsive grid states. When an anonymous visitor selects **Add to cart**, the route prompts them to sign in and links directly to `/login`. Signed-in visitors add items through `CartProvider` and receive inline confirmation with a **View cart** action.
+`src/features/catalog/catalog.api.ts` calls `GET /api/books?page=<page>&size=<size>` (default page size `9`) via `apiRequest` and returns a typed `BookPage` containing `items` (`Book[]`), `page`, `size`, `totalItems`, `totalPages`, `hasNext` and `hasPrevious`. `CatalogPage` cancels in-flight requests on unmount and renders skeleton loading, empty, retryable error, responsive grid and pagination controls. When a book is already in the cart, `BookCard` shows its quantity badge (`N in cart`) and switches the **Add to cart** button to an inline `- qty +` stepper synced with `CartProvider` (decrementing from `1` removes the item). When an anonymous visitor selects **Add to cart**, the route prompts them to sign in and links directly to `/login`.
 
 ### Authentication and session management
 

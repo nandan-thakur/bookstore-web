@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api'
 import App from './App'
 
 vi.mock('@/features/catalog/catalog.api', () => ({
+  DEFAULT_PAGE_SIZE: 9,
   getBooks: vi.fn(),
 }))
 
@@ -39,9 +40,15 @@ describe('App auth and cart integration', () => {
     window.history.pushState({}, '', '/')
     sessionStorage.clear()
     vi.clearAllMocks()
-    mockedGetBooks.mockResolvedValue([
-      { id: 1, title: 'Clean Code', author: 'Robert C. Martin', price: 29.99 },
-    ])
+    mockedGetBooks.mockResolvedValue({
+      items: [{ id: 1, title: 'Clean Code', author: 'Robert C. Martin', price: 29.99 }],
+      page: 0,
+      size: 9,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    })
     mockedGetCurrentUser.mockRejectedValue(new ApiError('Unauthorized', 401))
     mockedLoginUser.mockResolvedValue({
       accessToken: 'jwt-123',
@@ -62,7 +69,19 @@ describe('App auth and cart integration', () => {
       ],
       total: 29.99,
     })
-    mockedUpdateCartItem.mockResolvedValue({ items: [], total: 0 })
+    mockedUpdateCartItem.mockResolvedValue({
+      items: [
+        {
+          bookId: 1,
+          title: 'Clean Code',
+          author: 'Robert C. Martin',
+          unitPrice: 29.99,
+          quantity: 2,
+          subtotal: 59.98,
+        },
+      ],
+      total: 59.98,
+    })
     mockedRemoveCartItem.mockResolvedValue(undefined)
   })
 
@@ -99,19 +118,27 @@ describe('App auth and cart integration', () => {
     expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
   })
 
-  it('adds a book when signed in and updates the header cart count', async () => {
+  it('switches the catalog button to a quantity stepper and syncs with the header cart badge', async () => {
     const user = userEvent.setup()
     sessionStorage.setItem(TOKEN_STORAGE_KEY, 'stored-jwt')
     mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+    mockedGetCart
+      .mockResolvedValueOnce({ items: [], total: 0 })
+      .mockResolvedValueOnce({ items: [], total: 0 })
 
     render(<App />)
 
     const addButton = await screen.findByRole('button', { name: /add clean code to cart/i })
     await user.click(addButton)
 
-    const notice = await screen.findByRole('status')
-    expect(notice).toHaveTextContent(/added to cart/i)
-    expect(mockedAddCartItem).toHaveBeenCalledWith('stored-jwt', 1, 1)
+    expect(await screen.findByText('1 in cart')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /cart \(1 item\)/i })).toBeInTheDocument()
+    expect(mockedAddCartItem).toHaveBeenCalledWith('stored-jwt', 1, 1)
+
+    await user.click(screen.getByRole('button', { name: /increase quantity of clean code/i }))
+
+    expect(await screen.findByText('2 in cart')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /cart \(2 items\)/i })).toBeInTheDocument()
+    expect(mockedUpdateCartItem).toHaveBeenCalledWith('stored-jwt', 1, 2)
   })
 })

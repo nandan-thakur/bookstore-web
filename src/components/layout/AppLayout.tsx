@@ -15,7 +15,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8">
           <span>Online Bookstore</span>
-          <span>Prices shown in USD</span>
+          <span>Prices shown in INR</span>
         </div>
       </footer>
     </div>

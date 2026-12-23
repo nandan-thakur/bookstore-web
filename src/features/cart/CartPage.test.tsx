@@ -105,10 +105,10 @@ describe('CartPage', () => {
 
     expect(await screen.findByText('Clean Code')).toBeInTheDocument()
     expect(screen.getByText('Robert C. Martin')).toBeInTheDocument()
-    expect(screen.getByText('$59.98')).toBeInTheDocument()
+    expect(screen.getByText('₹59.98')).toBeInTheDocument()
 
     expect(screen.getByText('Effective Java')).toBeInTheDocument()
-    expect(screen.getByText('$94.97')).toBeInTheDocument()
+    expect(screen.getByText('₹94.97')).toBeInTheDocument()
     expect(screen.getByText(/3 items/i)).toBeInTheDocument()
   })
 
@@ -130,8 +130,8 @@ describe('CartPage', () => {
     await screen.findByText('Clean Code')
     await user.click(screen.getByRole('button', { name: /increase quantity of clean code/i }))
 
-    expect(await screen.findByText('$89.97')).toBeInTheDocument()
-    expect(screen.getByText('$124.96')).toBeInTheDocument()
+    expect(await screen.findByText('₹89.97')).toBeInTheDocument()
+    expect(screen.getByText('₹124.96')).toBeInTheDocument()
     expect(mockedUpdateCartItem).toHaveBeenCalledWith('jwt-123', 1, 3)
   })
 
@@ -155,7 +155,7 @@ describe('CartPage', () => {
     expect(mockedRemoveCartItem).toHaveBeenCalledWith('jwt-123', 1)
     expect(mockedGetCart).toHaveBeenCalledTimes(2)
     expect(screen.getByText('Effective Java')).toBeInTheDocument()
-    expect(screen.getAllByText('$34.99').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('₹34.99').length).toBeGreaterThanOrEqual(2)
   })
 
   it('shows an error alert and retains cart items when an update fails', async () => {
@@ -173,6 +173,6 @@ describe('CartPage', () => {
     const alert = await screen.findByRole('alert')
     expect(within(alert).getByText(/quantity update failed/i)).toBeInTheDocument()
     expect(screen.getByText('Clean Code')).toBeInTheDocument()
-    expect(screen.getByText('$94.97')).toBeInTheDocument()
+    expect(screen.getByText('₹94.97')).toBeInTheDocument()
   })
 })

@@ -161,7 +161,7 @@ describe('CheckoutPage and OrderConfirmation', () => {
 
     expect(await screen.findByText('Clean Code')).toBeInTheDocument()
     expect(screen.getByText('Effective Java')).toBeInTheDocument()
-    expect(screen.getByText('$94.97')).toBeInTheDocument()
+    expect(screen.getByText('₹94.97')).toBeInTheDocument()
     expect(screen.getByTestId('cart-count')).toHaveTextContent('3')
 
     await user.click(screen.getByRole('button', { name: /place order/i }))
@@ -169,8 +169,8 @@ describe('CheckoutPage and OrderConfirmation', () => {
     expect(await screen.findByRole('heading', { name: /order confirmed/i })).toBeInTheDocument()
     expect(screen.getByText(/#42/)).toBeInTheDocument()
     expect(screen.getByText('Clean Code')).toBeInTheDocument()
-    expect(screen.getByText('$59.98')).toBeInTheDocument()
-    expect(screen.getByText('$94.97')).toBeInTheDocument()
+    expect(screen.getByText('₹59.98')).toBeInTheDocument()
+    expect(screen.getByText('₹94.97')).toBeInTheDocument()
 
     expect(mockedPlaceOrder).toHaveBeenCalledWith('jwt-123')
     expect(mockedGetOrder).toHaveBeenCalledWith('jwt-123', 42, expect.any(AbortSignal))

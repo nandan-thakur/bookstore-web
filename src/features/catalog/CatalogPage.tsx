@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircleIcon, BookOpenIcon, InfoIcon, RefreshCwIcon, XIcon } from 'lucide-react'
+import {
+  AlertCircleIcon,
+  BookOpenIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InfoIcon,
+  RefreshCwIcon,
+  XIcon,
+} from 'lucide-react'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,8 +21,8 @@ import {
 } from '@/components/ui/empty'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getBooks } from './catalog.api'
-import type { Book } from './catalog.types'
+import { DEFAULT_PAGE_SIZE, getBooks } from './catalog.api'
+import type { Book, BookPage } from './catalog.types'
 import { BookCard } from './BookCard'
 
 export interface CatalogNotice {
@@ -26,7 +34,12 @@ export interface CatalogNotice {
 }
 
 interface CatalogPageProps {
+  pageSize?: number
+  cartQuantities?: ReadonlyMap<number, number>
+  busyBookId?: number | null
   onAddToCart?: (book: Book) => void
+  onUpdateQuantity?: (book: Book, quantity: number) => void
+  onRemoveFromCart?: (book: Book) => void
   notice?: CatalogNotice | null
   onDismissNotice?: () => void
 }
@@ -59,11 +72,17 @@ function CatalogSkeleton() {
 }
 
 export function CatalogPage({
+  pageSize = DEFAULT_PAGE_SIZE,
+  cartQuantities,
+  busyBookId = null,
   onAddToCart,
+  onUpdateQuantity,
+  onRemoveFromCart,
   notice: controlledNotice,
   onDismissNotice,
 }: CatalogPageProps) {
-  const [books, setBooks] = useState<Book[]>([])
+  const [page, setPage] = useState(0)
+  const [bookPage, setBookPage] = useState<BookPage | null>(null)
   const [status, setStatus] = useState<CatalogStatus>('loading')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [localNotice, setLocalNotice] = useState<CatalogNotice | null>(null)
@@ -76,10 +95,10 @@ export function CatalogPage({
     const controller = new AbortController()
     let active = true
 
-    getBooks(controller.signal)
+    getBooks({ page, size: pageSize, signal: controller.signal })
       .then((result) => {
         if (!active) return
-        setBooks(result)
+        setBookPage(result)
         setErrorMessage(null)
         setStatus('success')
       })
@@ -99,7 +118,13 @@ export function CatalogPage({
       active = false
       controller.abort()
     }
-  }, [reloadCount])
+  }, [page, pageSize, reloadCount])
+
+  const changePage = useCallback((nextPage: number) => {
+    setStatus('loading')
+    setErrorMessage(null)
+    setPage(nextPage)
+  }, [])
 
   const handleRetry = useCallback(() => {
     setStatus('loading')
@@ -121,6 +146,12 @@ export function CatalogPage({
     [onAddToCart],
   )
 
+  const books = bookPage?.items ?? []
+  const totalItems = bookPage?.totalItems ?? 0
+  const totalPages = bookPage?.totalPages ?? 0
+  const rangeStart = totalItems === 0 ? 0 : page * (bookPage?.size ?? pageSize) + 1
+  const rangeEnd = Math.min(totalItems, rangeStart + books.length - 1)
+
   return (
     <section className="flex flex-col gap-8" aria-labelledby="catalog-heading">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -138,7 +169,7 @@ export function CatalogPage({
 
         {status === 'success' && (
           <Badge variant="secondary" className="self-start sm:self-auto">
-            {books.length} {books.length === 1 ? 'book' : 'books'}
+            {totalItems} {totalItems === 1 ? 'book' : 'books'}
           </Badge>
         )}
       </div>
@@ -205,10 +236,72 @@ export function CatalogPage({
       )}
 
       {status === 'success' && books.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {books.map((book) => (
-            <BookCard key={book.id} book={book} onAddToCart={handleAddToCart} />
-          ))}
+        <div className="flex flex-col gap-8">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {books.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                quantity={cartQuantities?.get(book.id) ?? 0}
+                isBusy={busyBookId === book.id}
+                onAddToCart={handleAddToCart}
+                onUpdateQuantity={onUpdateQuantity}
+                onRemove={onRemoveFromCart}
+              />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <>
+              <Separator />
+              <nav
+                aria-label="Catalog pagination"
+                className="flex flex-col items-center justify-between gap-4 sm:flex-row"
+              >
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  Showing {rangeStart}–{rangeEnd} of {totalItems} books
+                </p>
+
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!bookPage?.hasPrevious}
+                    onClick={() => changePage(page - 1)}
+                  >
+                    <ChevronLeftIcon data-icon="inline-start" />
+                    Previous
+                  </Button>
+
+                  {Array.from({ length: totalPages }, (_, index) => (
+                    <Button
+                      key={index}
+                      type="button"
+                      variant={index === page ? 'default' : 'outline'}
+                      size="icon-sm"
+                      aria-label={`Page ${index + 1}`}
+                      aria-current={index === page ? 'page' : undefined}
+                      onClick={() => changePage(index)}
+                    >
+                      {index + 1}
+                    </Button>
+                  ))}
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!bookPage?.hasNext}
+                    onClick={() => changePage(page + 1)}
+                  >
+                    Next
+                    <ChevronRightIcon data-icon="inline-end" />
+                  </Button>
+                </div>
+              </nav>
+            </>
+          )}
         </div>
       )}
     </section>

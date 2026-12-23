@@ -1,8 +1,8 @@
-const usdFormatter = new Intl.NumberFormat('en-US', {
+const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
 })
 
 export function formatCurrency(amount: number): string {
-  return usdFormatter.format(amount)
+  return inrFormatter.format(amount)
 }
