@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- | --- |
 | Routing and UI states | `bookstore-web` | Loading skeletons, empty states, inline validation, retryable error alerts |
 | Auth token storage | `bookstore-web` | `sessionStorage` under `bookstore.accessToken` for same-tab reloads |
-| Token issuance and verification | `bookstore-api` | HS256 JWT signed with startup-generated 256-bit key, 1-hour expiry |
+| Token issuance and verification | `bookstore-api` | HS256 JWT signed with configured `app.jwt.secret` (`SecretKeySpec`, ≥32 bytes), 1-hour expiry |
 | Password hashing | `bookstore-api` | `Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()` |
 | Cart and order totals | `bookstore-api` | `BigDecimal` computed from catalog prices; client never sends prices or user IDs |
 | Concurrency control | `bookstore-api` | Pessimistic row lock (`findByEmailForUpdate`) on the owner's `user_accounts` row |
@@ -45,9 +45,8 @@ flowchart LR
 ## Known constraints
 
 - **Ephemeral storage:** H2 runs in memory with `ddl-auto: create-drop`.
-- **Ephemeral signing key:** A new HMAC-SHA256 key is generated on startup, so issued JWTs expire on API restart.
 - **Per-book quantity limit:** Maximum `10` copies per book, enforced in both UI (`MAX_ITEM_QUANTITY`) and backend (`CartService.MAX_ITEM_QUANTITY`).
 - **No payment or shipping workflow:** Checkout confirms the cart directly into a saved order.
-- **No order history list endpoint:** Orders are retrieved by ID at `GET /api/orders/{orderId}` (owner-only).
+- **JWT secret fallback:** `application.yaml` includes a local-development fallback for `JWT_SECRET`; production deployments must override `JWT_SECRET`.
 - **Proxy-only API routing:** `bookstore-web` sends requests to relative `/api/*` paths; production deployment requires a reverse proxy or explicit API origin + CORS configuration.
 - **Display currency mismatch with seed data:** Seed prices in `data.sql` are numeric values (`24.99`–`49.99`); the frontend formats them as INR (`en-IN`, `₹`).

@@ -46,9 +46,10 @@ src/
 │   │   └── CatalogPage.tsx      # Loading skeleton, empty/out-of-range, error retry, pagination
 │   └── checkout/
 │       ├── CheckoutPage.tsx     # Order review and Place order submission
-│       ├── order.api.ts         # placeOrder, getOrder
+│       ├── order.api.ts         # placeOrder, getOrders, getOrder
 │       ├── order.types.ts       # Order, OrderItem
-│       └── OrderConfirmation.tsx# Saved order view with route-state fast path + GET refetch
+│       ├── OrderConfirmation.tsx# Saved order view with route-state fast path + GET refetch
+│       └── OrdersPage.tsx       # Past orders list linking to /orders/:orderId
 ├── lib/
 │   ├── api.ts                   # apiRequest, ApiError, ProblemDetail, setUnauthorizedHandler
 │   ├── currency.ts              # formatCurrency (en-IN, INR)
@@ -69,6 +70,7 @@ src/
 | `/register` | `RegisterPage` | Public | Inline validation matching API rules (valid email up to 254 chars, password 8–128 chars, matching confirmation). Redirects to `/login` on success. |
 | `/cart` | `CartPage` | Signed-in | Prompts anonymous visitors to sign in. Shows skeleton, empty, error retry, item list with steppers, and order summary. |
 | `/checkout` | `CheckoutPage` | Signed-in | Reviews shared cart items, submits `POST /api/orders`, clears cart on success, replaces route to `/orders/:orderId`. On HTTP `400`, refreshes cart. |
+| `/orders` | `OrdersPage` | Signed-in | Lists authenticated user's orders newest-first via `GET /api/orders` and links each row to `/orders/:orderId`. |
 | `/orders/:orderId` | `OrderConfirmation` | Signed-in | Validates positive integer ID, displays route-state order immediately if matching, and fetches authoritative record via `GET /api/orders/:orderId`. |
 | `*` | `<Navigate to="/" replace />` | Public | Redirects unknown paths to the catalog. |
 

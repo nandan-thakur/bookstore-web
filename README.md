@@ -20,7 +20,7 @@ npm run dev
 
 Open the URL printed by Vite. Vite proxies `/api` requests to `http://localhost:8080`.
 
-> **Important (in-memory database):** The backend uses an in-memory H2 database and generates a new JWT signing key on each startup. Every time `bookstore-api` restarts, registered accounts, carts and completed orders are lost and existing access tokens become invalid; only the 20 sample books are reloaded.
+> **Important (in-memory database):** The backend uses an in-memory H2 database. Every time `bookstore-api` restarts, registered accounts, carts and completed orders are lost and only the 20 sample books are reloaded. The JWT signing key is read from `app.jwt.secret` (override `JWT_SECRET` in production). Interactive API docs run at `http://localhost:8080/swagger-ui.html`.
 
 ## Run checks
 

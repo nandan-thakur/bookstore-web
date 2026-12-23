@@ -10,7 +10,7 @@ Online Bookstore is a full-stack web application split into two repositories:
 - Browse a paginated book catalog (9 books per page, 20 seeded software engineering titles) with URL-synced page numbers (`/?page=2`).
 - Register an account, sign in with JWT bearer authentication, restore the session across same-tab reloads, and sign out client-side.
 - Manage a per-user shopping cart from both the catalog cards (inline `- qty +` stepper) and the `/cart` page, capped at 10 copies per book.
-- Review server-calculated line subtotals and totals at `/checkout`, place an order, and view the saved order confirmation at `/orders/:orderId`.
+- Review server-calculated line subtotals and totals at `/checkout`, place an order, view saved order confirmations at `/orders/:orderId`, and browse past orders at `/orders`.
 - Format prices in Indian Rupees (`en-IN`, `INR`, `₹`) using `Intl.NumberFormat`.
 
 ## Stack
@@ -19,7 +19,7 @@ Online Bookstore is a full-stack web application split into two repositories:
 | --- | --- |
 | Frontend | React 19, TypeScript 6, Vite 8, React Router 7, Tailwind CSS 4, Base UI / shadcn/ui, Lucide icons, Geist Variable font |
 | Frontend testing | Vitest 5, jsdom, React Testing Library, `@testing-library/jest-dom`, `@testing-library/user-event` |
-| Backend | Java 17, Spring Boot 4.2.1, Spring Web MVC, Spring Data JPA, Spring Security, OAuth2 Resource Server (HS256 JWT), Bean Validation |
+| Backend | Java 17, Spring Boot 4.2.1, Spring Web MVC, Spring Data JPA, Spring Security, OAuth2 Resource Server (HS256 JWT), Bean Validation, springdoc-openapi 3.3.0 |
 | Database | H2 in-memory (`jdbc:h2:mem:bookstore`), Hibernate `create-drop`, `data.sql` seed |
 | Backend testing | Spring Boot test starters (WebMvc MockMvc, Data JPA, Security, Validation) |
 
@@ -48,7 +48,9 @@ Vite serves the app on `http://localhost:5173` and proxies `/api` requests to `h
 
 ## In-memory data notice
 
-`bookstore-api` stores users, carts, and orders in memory only and generates a fresh 256-bit HS256 JWT signing key on every startup. Restarting the backend clears runtime data, invalidates existing access tokens, and reloads only the 20 seeded books from `data.sql`.
+`bookstore-api` stores users, carts, and orders in memory only. Restarting the backend clears runtime data and reloads only the 20 seeded books from `data.sql`. The HS256 JWT signing key is loaded from `app.jwt.secret` (override `JWT_SECRET` in production; a local-dev fallback is configured in `application.yaml`).
+
+Interactive API docs are available at `http://localhost:8080/swagger-ui.html` (OpenAPI spec at `/v3/api-docs`).
 
 ## Hosting this documentation on GitHub Pages
 

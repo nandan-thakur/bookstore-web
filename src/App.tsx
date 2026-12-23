@@ -17,6 +17,7 @@ import { CartProvider } from '@/features/cart/CartProvider'
 import { useCart } from '@/features/cart/useCart'
 import { CheckoutPage } from '@/features/checkout/CheckoutPage'
 import { OrderConfirmation } from '@/features/checkout/OrderConfirmation'
+import { OrdersPage } from '@/features/checkout/OrdersPage'
 import { CatalogPage, type CatalogNotice } from '@/features/catalog/CatalogPage'
 import type { Book } from '@/features/catalog/catalog.types'
 import { ApiError } from '@/lib/api'
@@ -207,6 +208,7 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:orderId" element={<OrderConfirmation />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

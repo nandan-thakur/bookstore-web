@@ -119,10 +119,12 @@ export function CartProvider({ children }: CartProviderProps) {
   )
 
   const clearCart = useCallback(() => {
-    setCartState(null)
+    setCartState(
+      activeToken ? { token: activeToken, data: { items: [], total: 0 } } : null,
+    )
     setErrorState(null)
     setLoadingToken(null)
-  }, [])
+  }, [activeToken])
 
   const cart = activeToken && cartState?.token === activeToken ? cartState.data : null
   const error = activeToken && errorState?.token === activeToken ? errorState.message : null

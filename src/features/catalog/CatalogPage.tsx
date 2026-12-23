@@ -127,6 +127,9 @@ export function CatalogPage({
 
   const changePage = useCallback(
     (nextPage: number) => {
+      if (nextPage === page) {
+        return
+      }
       setStatus('loading')
       setErrorMessage(null)
       if (controlledNotice === undefined) {
@@ -138,7 +141,7 @@ export function CatalogPage({
         setLocalPage(nextPage)
       }
     },
-    [controlledNotice, onPageChange],
+    [page, controlledNotice, onPageChange],
   )
 
   const handleRetry = useCallback(() => {
@@ -315,6 +318,7 @@ export function CatalogPage({
                       size="icon-sm"
                       aria-label={`Page ${index + 1}`}
                       aria-current={index === page ? 'page' : undefined}
+                      disabled={index === page}
                       onClick={() => changePage(index)}
                     >
                       {index + 1}

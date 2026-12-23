@@ -131,6 +131,7 @@ describe('CatalogPage', () => {
     expect(screen.getByText(/showing 1–1 of 2 books/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /page 1/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: /page 1/i })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: /next/i }))
 
@@ -138,6 +139,7 @@ describe('CatalogPage', () => {
     expect(screen.getByText(/showing 2–2 of 2 books/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /next/i })).toBeDisabled()
     expect(screen.getByRole('button', { name: /page 2/i })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: /page 2/i })).toBeDisabled()
     expect(mockedGetBooks).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1, size: 1 }),
     )

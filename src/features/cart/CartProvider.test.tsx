@@ -64,12 +64,13 @@ const emptyCart: Cart = { items: [], total: 0 }
 
 function CartProbe() {
   const { logout } = useAuth()
-  const { cart, itemCount, addItem, updateItem, removeItem } = useCart()
+  const { cart, itemCount, isLoading, addItem, updateItem, removeItem, clearCart } = useCart()
 
   return (
     <div>
       <span data-testid="count">{itemCount}</span>
       <span data-testid="total">{cart?.total ?? 'none'}</span>
+      <span data-testid="loading">{String(isLoading)}</span>
       <button type="button" onClick={() => void addItem(1, 2)}>
         Add
       </button>
@@ -78,6 +79,9 @@ function CartProbe() {
       </button>
       <button type="button" onClick={() => void removeItem(1)}>
         Remove
+      </button>
+      <button type="button" onClick={clearCart}>
+        Clear
       </button>
       <button type="button" onClick={logout}>
         Logout
@@ -176,6 +180,25 @@ describe('CartProvider', () => {
     expect(mockedRemoveCartItem).toHaveBeenCalledWith('jwt-123', 1)
     expect(screen.getByTestId('count')).toHaveTextContent('0')
     expect(screen.getByTestId('total')).toHaveTextContent('0')
+  })
+
+  it('clears to an empty cart while signed in instead of staying in loading state', async () => {
+    const user = userEvent.setup()
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, 'jwt-123')
+    mockedGetCurrentUser.mockResolvedValueOnce({ id: 1, email: 'reader@example.com' })
+    mockedGetCart.mockResolvedValueOnce(initialCart)
+
+    renderWithProviders()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('count')).toHaveTextContent('1')
+    })
+
+    await user.click(screen.getByRole('button', { name: /^clear$/i }))
+
+    expect(screen.getByTestId('count')).toHaveTextContent('0')
+    expect(screen.getByTestId('total')).toHaveTextContent('0')
+    expect(screen.getByTestId('loading')).toHaveTextContent('false')
   })
 
   it('does not fetch cart when anonymous', async () => {

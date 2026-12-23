@@ -28,11 +28,13 @@ Spring Boot 4.2.1 REST API targeting Java 17. Base package: `com.nandanthakur.bo
 | `PUT` | `/api/cart/items/{bookId}` | Bearer | `{ quantity }` (1–10) | `200` — updated `CartResponse` |
 | `DELETE` | `/api/cart/items/{bookId}` | Bearer | — | `204` — no body |
 | `POST` | `/api/orders` | Bearer | — | `201` — `OrderResponse` + `Location: /api/orders/{id}` |
+| `GET` | `/api/orders` | Bearer | — | `200` — `OrderResponse[]` (owner's orders, newest first) |
 | `GET` | `/api/orders/{orderId}` | Bearer | — | `200` — `OrderResponse` (owner-only) |
+| `GET` | `/swagger-ui.html`, `/v3/api-docs` | Public | — | `200` — Swagger UI and OpenAPI 3 specification (`springdoc-openapi` `3.3.0`) |
 
 ## Security and JWT
 
-- Public routes: `GET /api/books`, `POST /api/auth/register`, `POST /api/auth/login`. Everything else requires authentication.
+- Public routes: `GET /api/books`, `POST /api/auth/register`, `POST /api/auth/login`, `/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**`. Everything else requires authentication.
 - Passwords hashed with `Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8()`.
 - Emails normalized to lowercase before storage and lookup.
 - `JwtService` issues HS256 JWTs with:
@@ -41,7 +43,7 @@ Spring Boot 4.2.1 REST API targeting Java 17. Base package: `com.nandanthakur.bo
   - `iat`: issuance instant
   - `exp`: `iat + 1 hour`
 - `SecurityConfig` validates HS256 signature, issuer, and expiration via `NimbusJwtDecoder` and `JwtValidators.createDefaultWithIssuer("bookstore-api")`.
-- Signing key is generated in memory on startup (`KeyGenerator.getInstance("HmacSHA256")`, 256-bit).
+- Signing key is loaded from `app.jwt.secret` (env var `JWT_SECRET` with a local-dev Base64 fallback in `application.yaml`), decoded with `java.util.Base64`, validated to be at least 32 bytes, and wrapped in `SecretKeySpec(..., "HmacSHA256")`.
 
 ## Persistence model
 

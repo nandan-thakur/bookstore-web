@@ -664,15 +664,15 @@
             <div class="stat-label">Seeded books (9/page)</div>
           </div>
           <div class="stat">
-            <div class="stat-val">10</div>
+            <div class="stat-val">11</div>
             <div class="stat-label">REST endpoints</div>
           </div>
           <div class="stat">
-            <div class="stat-val">6</div>
+            <div class="stat-val">7</div>
             <div class="stat-label">Client routes</div>
           </div>
           <div class="stat">
-            <div class="stat-val">48</div>
+            <div class="stat-val">53</div>
             <div class="stat-label">Frontend tests</div>
           </div>
           <div class="stat">
@@ -688,7 +688,7 @@
           </div>
           <div class="card">
             <h3>bookstore-api</h3>
-            <p>Java 17, Spring Boot 4.2.1, Spring Web MVC, Spring Data JPA, Spring Security OAuth2 Resource Server (HS256 JWT), Bean Validation, and H2.</p>
+            <p>Java 17, Spring Boot 4.2.1, Spring Web MVC, Spring Data JPA, Spring Security OAuth2 Resource Server (HS256 JWT), Bean Validation, springdoc-openapi 3.3.0, and H2.</p>
           </div>
         </div>
 
@@ -697,7 +697,7 @@
           <li>Paginated public book catalog (9 per page) with URL-synced pagination (<code>/?page=2</code>).</li>
           <li>Account registration, sign-in with HS256 JWT, same-tab session restoration, and client-side sign-out.</li>
           <li>Per-user shopping cart with inline <code>- qty +</code> steppers on catalog cards and dedicated <code>/cart</code> controls (max 10 per book).</li>
-          <li>Server-calculated checkout review at <code>/checkout</code> and saved order confirmation at <code>/orders/:orderId</code>.</li>
+          <li>Server-calculated checkout review at <code>/checkout</code>, order history at <code>/orders</code>, and saved order confirmation at <code>/orders/:orderId</code>.</li>
           <li>INR currency formatting (<code>en-IN</code>, <code>₹</code>) through <code>Intl.NumberFormat</code>.</li>
         </ul>
 
@@ -712,7 +712,7 @@ npm run dev</code></pre>
         <p>Requires Node.js 20.19+ or 22.12+. Vite proxies <code>/api</code> requests to <code>http://localhost:8080</code>.</p>
 
         <div class="callout">
-          <strong>In-memory database &amp; ephemeral key:</strong> Every restart of <code>bookstore-api</code> clears registered accounts, carts, and orders, generates a new 256-bit HS256 signing key (invalidating old tokens), and reloads only the 20 books from <code>data.sql</code>.
+          <strong>In-memory database &amp; Swagger UI:</strong> Every restart of <code>bookstore-api</code> clears registered accounts, carts, and orders and reloads only the 20 books from <code>data.sql</code>. The HS256 signing key is read from <code>app.jwt.secret</code> (override <code>JWT_SECRET</code> in production). Interactive API docs run at <code>http://localhost:8080/swagger-ui.html</code>.
         </div>
       </section>
 
@@ -800,7 +800,7 @@ npm run dev</code></pre>
               <tr>
                 <td>JWT issue &amp; verification</td>
                 <td><code>bookstore-api</code></td>
-                <td>HS256, issuer <code>bookstore-api</code>, 1-hour expiry, startup-generated 256-bit key</td>
+                <td>HS256, issuer <code>bookstore-api</code>, 1-hour expiry, configured <code>app.jwt.secret</code> (<code>SecretKeySpec</code>)</td>
               </tr>
               <tr>
                 <td>Password hashing</td>
@@ -848,9 +848,10 @@ npm run dev</code></pre>
 
         <h2>Known constraints</h2>
         <ul>
-          <li>H2 uses <code>create-drop</code> in memory; data and signing keys reset on API restart.</li>
+          <li>H2 uses <code>create-drop</code> in memory; data resets on API restart.</li>
           <li>Maximum 10 copies per book in both UI (<code>MAX_ITEM_QUANTITY</code>) and backend (<code>CartService.MAX_ITEM_QUANTITY</code>).</li>
-          <li>No payment step, shipping address form, or order history listing endpoint (orders are fetched by ID, owner-only).</li>
+          <li>No payment step or shipping address form; checkout confirms the cart directly into a saved order.</li>
+          <li><code>application.yaml</code> includes a local-development fallback for <code>JWT_SECRET</code>; production deployments must override it.</li>
           <li>Relative <code>/api/*</code> calls rely on Vite's proxy during development and preview; production hosting needs a reverse proxy or explicit API origin with CORS.</li>
           <li><code>data.sql</code> stores numeric prices (<code>24.99</code>–<code>49.99</code>); the frontend formats them as INR (<code>en-IN</code>, <code>₹</code>).</li>
         </ul>
@@ -875,7 +876,7 @@ npm run dev</code></pre>
 │   ├── auth/        # auth.api, auth.types, auth.validation, AuthContext/Provider, LoginPage, RegisterPage, useAuth
 │   ├── cart/        # cart.api, cart.types (MAX_ITEM_QUANTITY=10), CartContext/Provider, CartItemRow, CartPage, useCart
 │   ├── catalog/     # catalog.api (DEFAULT_PAGE_SIZE=9), catalog.types, BookCard, CatalogPage
-│   └── checkout/    # order.api, order.types, CheckoutPage, OrderConfirmation
+│   └── checkout/    # order.api, order.types, CheckoutPage, OrderConfirmation, OrdersPage
 ├── lib/             # api.ts, currency.ts (en-IN / INR), utils.ts (cn)
 ├── test/            # setup.ts
 ├── App.tsx          # BrowserRouter, AuthProvider, CartProvider, Routes
@@ -923,6 +924,12 @@ npm run dev</code></pre>
                 <td><code>CheckoutPage</code></td>
                 <td>Signed-in</td>
                 <td>Order review from shared cart. Submits <code>POST /api/orders</code>; clears cart on success; refreshes cart on <code>400</code>.</td>
+              </tr>
+              <tr>
+                <td><code>/orders</code></td>
+                <td><code>OrdersPage</code></td>
+                <td>Signed-in</td>
+                <td>Lists signed-in user's orders newest-first via <code>GET /api/orders</code>; links each row to <code>/orders/:orderId</code>.</td>
               </tr>
               <tr>
                 <td><code>/orders/:orderId</code></td>
@@ -1050,10 +1057,24 @@ npm run dev</code></pre>
               </tr>
               <tr>
                 <td><span class="method method-get">GET</span></td>
+                <td><code>/api/orders</code></td>
+                <td>Bearer</td>
+                <td>—</td>
+                <td><code>200</code> <code>OrderResponse[]</code> (newest first)</td>
+              </tr>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
                 <td><code>/api/orders/{orderId}</code></td>
                 <td>Bearer</td>
                 <td>—</td>
                 <td><code>200</code> <code>OrderResponse</code> (owner-only)</td>
+              </tr>
+              <tr>
+                <td><span class="method method-get">GET</span></td>
+                <td><code>/swagger-ui.html</code>, <code>/v3/api-docs</code></td>
+                <td>Public</td>
+                <td>—</td>
+                <td><code>200</code> OpenAPI 3 UI &amp; spec (<code>springdoc 3.3.0</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -1351,13 +1372,23 @@ npm run dev</code></pre>
             </figcaption>
           </figure>
 
-          <figure class="shot-card wide">
+          <figure class="shot-card">
             <button class="shot-btn" type="button" data-full="screenshots/07-order-confirmation.png" data-caption="Order confirmation — saved order ID, timestamp, immutable item snapshots, and total">
               <img src="screenshots/07-order-confirmation.png" alt="Order confirmed card showing order ID #2, timestamp, itemized snapshots, and total ₹139.96" loading="lazy" />
             </button>
             <figcaption>
               <strong>7. Order confirmation</strong>
               <span><code>/orders/:orderId</code> — order ID, formatted timestamp, immutable item snapshots, and cleared header cart badge.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button class="shot-btn" type="button" data-full="screenshots/08-orders.png" data-caption="Orders history — newest-first list of past orders linking to order confirmations">
+              <img src="screenshots/08-orders.png" alt="Orders history page showing Order #2 and Order #1 newest first with totals and item counts" loading="lazy" />
+            </button>
+            <figcaption>
+              <strong>8. Orders history</strong>
+              <span><code>/orders</code> — past orders newest-first with item counts, totals, and links to confirmations.</span>
             </figcaption>
           </figure>
         </div>
@@ -1374,7 +1405,7 @@ npm run dev</code></pre>
         </div>
 
         <h2>Frontend (<code>bookstore-web</code>)</h2>
-        <pre><code>npm test          # Vitest single run (9 files, 48 tests)
+        <pre><code>npm test          # Vitest single run (10 files, 53 tests)
 npm run test:watch
 npm run lint      # ESLint
 npm run build     # tsc -b &amp;&amp; vite build</code></pre>
@@ -1411,8 +1442,8 @@ npm run build     # tsc -b &amp;&amp; vite build</code></pre>
               </tr>
               <tr>
                 <td><code>src/features/cart/CartProvider.test.tsx</code></td>
-                <td>4</td>
-                <td>Token-scoped fetch, add/update replace, remove re-fetch, <code>clearCart</code></td>
+                <td>5</td>
+                <td>Token-scoped fetch, add/update replace, remove re-fetch, <code>clearCart</code> empty state</td>
               </tr>
               <tr>
                 <td><code>src/features/cart/CartPage.test.tsx</code></td>
@@ -1422,12 +1453,17 @@ npm run build     # tsc -b &amp;&amp; vite build</code></pre>
               <tr>
                 <td><code>src/features/catalog/CatalogPage.test.tsx</code></td>
                 <td>10</td>
-                <td>Skeleton, retry, empty &amp; out-of-range, pagination, INR format, inline stepper</td>
+                <td>Skeleton, retry, empty &amp; out-of-range, pagination, active page disabled, INR format, inline stepper</td>
               </tr>
               <tr>
                 <td><code>src/features/checkout/CheckoutPage.test.tsx</code></td>
                 <td>6</td>
                 <td>Review, successful checkout, failure retention, confirmation loading &amp; invalid ID</td>
+              </tr>
+              <tr>
+                <td><code>src/features/checkout/OrdersPage.test.tsx</code></td>
+                <td>4</td>
+                <td>Anonymous prompt, empty state, order list with links, retryable error</td>
               </tr>
               <tr>
                 <td><code>src/App.test.tsx</code></td>
@@ -1439,7 +1475,7 @@ npm run build     # tsc -b &amp;&amp; vite build</code></pre>
         </div>
 
         <h2>Backend (<code>bookstore-api</code>)</h2>
-        <pre><code>.\mvnw.cmd verify   # macOS/Linux: ./mvnw verify</code></pre>
+        <pre><code>.\mvnw.cmd verify   # macOS/Linux: ./mvnw verify (7 classes, 39 tests)</code></pre>
 
         <div class="table-wrap">
           <table>
@@ -1463,6 +1499,10 @@ npm run build     # tsc -b &amp;&amp; vite build</code></pre>
                 <td>JPA persistence against H2</td>
               </tr>
               <tr>
+                <td><code>service/CartServiceTest.java</code></td>
+                <td>Mockito unit test for per-book max quantity rule</td>
+              </tr>
+              <tr>
                 <td><code>integration/AuthIntegrationTest.java</code></td>
                 <td>Registration, validation, duplicates, login, JWT expiry/issuer/tampering, statelessness</td>
               </tr>
@@ -1472,7 +1512,7 @@ npm run build     # tsc -b &amp;&amp; vite build</code></pre>
               </tr>
               <tr>
                 <td><code>integration/OrderIntegrationTest.java</code></td>
-                <td>Totals, cart clearing, snapshots, ownership, empty cart rejection, concurrent checkout</td>
+                <td>Totals, order listing, cart clearing, snapshots, ownership, empty cart rejection, concurrent checkout</td>
               </tr>
             </tbody>
           </table>

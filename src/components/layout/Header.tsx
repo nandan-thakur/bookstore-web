@@ -35,6 +35,9 @@ export function Header() {
 
           {!isRestoring && isAuthenticated && user && (
             <>
+              <Link to="/orders" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                Orders
+              </Link>
               <Link
                 to="/cart"
                 className={buttonVariants({ variant: 'ghost', size: 'sm' })}

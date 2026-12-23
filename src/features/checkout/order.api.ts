@@ -8,6 +8,16 @@ export function placeOrder(token: string): Promise<Order> {
   })
 }
 
+export function getOrders(
+  token: string,
+  signal?: AbortSignal,
+): Promise<Order[]> {
+  return apiRequest<Order[]>('/api/orders', {
+    token,
+    signal,
+  })
+}
+
 export function getOrder(
   token: string,
   orderId: number,
