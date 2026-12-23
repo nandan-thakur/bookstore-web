@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useState } from 'react'
+import { AlertCircleIcon, BookOpenIcon, InfoIcon, RefreshCwIcon, XIcon } from 'lucide-react'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardFooter, CardHeader } from '@/components/ui/card'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
+import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
+import { getBooks } from './catalog.api'
+import type { Book } from './catalog.types'
+import { BookCard } from './BookCard'
+
+interface CatalogPageProps {
+  onAddToCart?: (book: Book) => void
+}
+
+type CatalogStatus = 'loading' | 'success' | 'error'
+
+function CatalogSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      <span className="sr-only">Loading books...</span>
+      {Array.from({ length: 6 }, (_, index) => (
+        <Card key={index} className="flex flex-col gap-4">
+          <Skeleton className="mx-4 h-28 rounded-lg" />
+          <CardHeader className="gap-2">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardFooter className="justify-between">
+            <Skeleton className="h-5 w-16" />
+            <Skeleton className="h-7 w-24" />
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+export function CatalogPage({ onAddToCart }: CatalogPageProps) {
+  const [books, setBooks] = useState<Book[]>([])
+  const [status, setStatus] = useState<CatalogStatus>('loading')
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [reloadCount, setReloadCount] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    getBooks(controller.signal)
+      .then((result) => {
+        if (!active) return
+        setBooks(result)
+        setErrorMessage(null)
+        setStatus('success')
+      })
+      .catch((error: unknown) => {
+        if (!active || (error instanceof DOMException && error.name === 'AbortError')) {
+          return
+        }
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to load the book catalog right now.'
+        setErrorMessage(message)
+        setStatus('error')
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [reloadCount])
+
+  const handleRetry = useCallback(() => {
+    setStatus('loading')
+    setErrorMessage(null)
+    setReloadCount((count) => count + 1)
+  }, [])
+
+  const handleAddToCart = useCallback(
+    (book: Book) => {
+      if (onAddToCart) {
+        onAddToCart(book)
+        return
+      }
+      setNotice(`Sign in to add "${book.title}" to your cart.`)
+    },
+    [onAddToCart],
+  )
+
+  return (
+    <section className="flex flex-col gap-8" aria-labelledby="catalog-heading">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1.5">
+          <h1
+            id="catalog-heading"
+            className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+          >
+            Book catalog
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Curated software engineering classics ready to browse and order.
+          </p>
+        </div>
+
+        {status === 'success' && (
+          <Badge variant="secondary" className="self-start sm:self-auto">
+            {books.length} {books.length === 1 ? 'book' : 'books'}
+          </Badge>
+        )}
+      </div>
+
+      <Separator />
+
+      {notice && (
+        <Alert role="status">
+          <InfoIcon />
+          <AlertTitle>Sign in required</AlertTitle>
+          <AlertDescription>{notice}</AlertDescription>
+          <AlertAction>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Dismiss notice"
+              onClick={() => setNotice(null)}
+            >
+              <XIcon />
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
+
+      {status === 'loading' && <CatalogSkeleton />}
+
+      {status === 'error' && (
+        <Alert variant="destructive">
+          <AlertCircleIcon />
+          <AlertTitle>Could not load books</AlertTitle>
+          <AlertDescription className="flex flex-col items-start gap-3">
+            <span>{errorMessage ?? 'Unable to load the book catalog right now.'}</span>
+            <Button type="button" variant="outline" size="sm" onClick={handleRetry}>
+              <RefreshCwIcon data-icon="inline-start" />
+              Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {status === 'success' && books.length === 0 && (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BookOpenIcon />
+            </EmptyMedia>
+            <EmptyTitle>No books available</EmptyTitle>
+            <EmptyDescription>
+              The catalog is currently empty. Check back soon for new titles.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+
+      {status === 'success' && books.length > 0 && (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {books.map((book) => (
+            <BookCard key={book.id} book={book} onAddToCart={handleAddToCart} />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}

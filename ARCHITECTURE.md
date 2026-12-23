@@ -2,40 +2,55 @@
 
 ## Overview
 
-The frontend is a React TypeScript application built with Vite. It will use the separate Spring Boot Bookstore API for catalog data, authentication, cart operations and checkout. The current application contains the Vite starter screen.
+The frontend is a React TypeScript application built with Vite, Tailwind CSS v4, shadcn/ui (Base UI `nova` preset) and React Router. It connects to the separate Spring Boot Bookstore API through Vite's development proxy. The application currently renders the responsive book catalog with loading, success, empty and error states, plus add-to-cart controls ready for authentication and cart state integration.
 
 ## Frontend design
 
-The planned structure groups the application by feature. Shared reusable UI will live under `components/`, with shadcn/ui primitives and Tailwind CSS styles. Each feature owns its API calls, types, pages, components and tests.
+Application code is grouped by feature, with shared layout and UI primitives under `components/` and shared utilities under `lib/`. Each feature owns its API calls, TypeScript types, pages, components and tests.
 
 ```text
 src/
-├── components/      # Shared layout and UI components
+├── components/
+│   ├── layout/          # Header and AppLayout
+│   └── ui/              # Generated shadcn/ui primitives (Base UI)
 ├── features/
-│   ├── catalog/
-│   ├── auth/
-│   ├── cart/
-│   └── checkout/
-├── lib/             # Shared API and utility functions
-└── test/            # Component test setup
+│   └── catalog/         # Book catalog API, types, BookCard, CatalogPage, tests
+├── lib/                 # Shared fetch client, currency formatter, cn utility
+├── test/                # Vitest and Testing Library setup
+├── App.tsx              # Router and layout composition
+├── index.css            # Tailwind v4 and semantic theme tokens
+└── main.tsx             # React entry point
 ```
 
-## State management
-
-React Context API will share authentication and cart state through `AuthProvider` and `CartProvider` with `useAuth` and `useCart` hooks. `AuthContext` will manage the JWT access token and current user. Browser `sessionStorage` will retain the token across reloads of the same tab, allowing `GET /api/users/me` to restore the current user. Sign-out or a rejected bearer token will clear the stored token and user state. Forms and other local interactions will use component state. The backend will own cart contents and totals.
+Path alias `@/*` resolves to `./src/*` in both TypeScript and Vite.
 
 ## API integration
 
-Vite will proxy `/api` requests to the backend on port 8080 during development. A shared typed request helper will use native `fetch` and include `Authorization: Bearer <accessToken>` on protected requests. Login returns an access token and user from `POST /api/auth/login`. Access tokens expire after one hour. A new login obtains another token.
+Vite proxies `/api` requests to `http://localhost:8080` during development. `src/lib/api.ts` provides a typed `apiRequest` helper built on native `fetch` that:
 
-### Cart API
+- Sends `Accept: application/json` and serializes JSON bodies when provided.
+- Attaches `Authorization: Bearer <token>` when a token is passed.
+- Returns `undefined` for `204 No Content` responses.
+- Parses Spring Boot `ProblemDetail` error payloads into `ApiError` instances carrying HTTP status, detail message and optional field errors.
+- Propagates `AbortError` cleanly when requests are cancelled and wraps network failures in `ApiError`.
 
-`CartProvider` will retrieve the signed-in user's cart using `GET /api/cart`. Add and update operations call `POST /api/cart/items` and `PUT /api/cart/items/{bookId}` and use the returned cart to update shared state. Removal calls `DELETE /api/cart/items/{bookId}` and then retrieves the updated cart. The API identifies the owner from the bearer token and returns item quantities, unit prices, subtotals and the total. The client will use those amounts when displaying the cart and will clear shared cart state on sign-out.
+Currency values are formatted with `Intl.NumberFormat` in `src/lib/currency.ts`.
 
-### Checkout API
+### Catalog API
 
-Checkout will submit the current cart using `POST /api/orders` with the bearer header and display the returned order confirmation. The response includes the saved order ID, creation time, item snapshots and total. The client will clear its shared cart state after a successful response and can retrieve the saved summary using `GET /api/orders/{orderId}`. On a checkout error, the client retains the cart and displays the error. The backend handles cart clearing and order persistence atomically.
+`src/features/catalog/catalog.api.ts` calls `GET /api/books` via `apiRequest` and returns typed `Book` records (`id`, `title`, `author`, `price`). `CatalogPage` cancels in-flight requests on unmount and renders distinct skeleton loading, empty, retryable error and responsive grid states. Clicking **Add to cart** delegates to `onAddToCart` when supplied, or displays a dismissible inline status notice prompting the visitor to sign in.
+
+## Planned state management and features
+
+React Context API will share authentication and cart state through `AuthProvider` and `CartProvider` with `useAuth` and `useCart` hooks. `AuthContext` will manage the JWT access token and current user, retaining the token in `sessionStorage` for same-tab reloads and restoring the user via `GET /api/users/me`. Sign-out or a rejected bearer token will clear the stored token and user state.
+
+`CartProvider` will retrieve the signed-in user's cart using `GET /api/cart`, replace state from `POST /api/cart/items` and `PUT /api/cart/items/{bookId}`, re-fetch after `DELETE /api/cart/items/{bookId}` returns `204`, and clear cart state on sign-out. Checkout will submit `POST /api/orders`, display the returned order confirmation, retrieve saved orders with `GET /api/orders/{orderId}`, clear shared cart state on success and retain it on failure.
 
 ## Testing
 
-ESLint and the Vite production build are available through npm scripts. Vitest and React Testing Library will support component and user interaction tests once configured.
+Vitest, jsdom, React Testing Library, `@testing-library/jest-dom` and `@testing-library/user-event` are configured in `vite.config.ts` and `src/test/setup.ts`.
+
+- `npm test` runs the test suite once (`vitest run`).
+- `npm run test:watch` runs tests in watch mode.
+- `npm run lint` runs ESLint (`react-refresh/only-export-components` is disabled only for generated files under `src/components/ui/**`).
+- `npm run build` runs TypeScript project references and the Vite production build.

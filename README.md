@@ -1,13 +1,13 @@
 # Online Bookstore Web
 
-A React and TypeScript application for browsing books, managing a shopping cart and checking out. The repository currently contains the Vite starter application.
+A React and TypeScript application for browsing books, managing a shopping cart and checking out. The application uses Tailwind CSS, shadcn/ui, React Router, Vitest and React Testing Library, and currently provides the responsive book catalog connected to the Bookstore API.
 
 The separate `bookstore-api` repository provides the Spring Boot REST API with JWT bearer authentication, the book catalog, shopping cart and checkout operations. See [ARCHITECTURE.md](ARCHITECTURE.md) for the frontend design and [AGENTS.md](AGENTS.md) for development guidelines.
 
 ## Prerequisites
 
 - Node.js 20.19+ or 22.12+ and npm.
-- A running Bookstore API is required when API-connected features are available. The API uses port 8080 by default.
+- A running Bookstore API on port 8080 so the development proxy can serve `/api/books` and subsequent API endpoints.
 
 ## Run locally
 
@@ -18,13 +18,14 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite.
+Open the URL printed by Vite. Vite proxies `/api` requests to `http://localhost:8080`.
 
 ## Run checks
 
 ```powershell
+npm test
 npm run lint
 npm run build
 ```
 
-The frontend will use Tailwind CSS, shadcn/ui, React Context API and component tests as bookstore features are introduced.
+Use `npm run test:watch` to run Vitest in watch mode during development.
